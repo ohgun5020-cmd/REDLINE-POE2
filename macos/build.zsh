@@ -24,7 +24,7 @@ for app in "$out"/*.app; do
   codesign --verify --strict "$app"
   plutil -lint "$app/Contents/Info.plist"
   exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
-  lipo -verify_arch arm64 "$app/Contents/MacOS/$exe"
+  lipo "$app/Contents/MacOS/$exe" -verify_arch arm64
 done
 archive=REDLINE-POE2-macOS-arm64-v1.2.0.zip
 ditto -c -k --sequesterRsrc --keepParent "$out" "$stage/$archive"
