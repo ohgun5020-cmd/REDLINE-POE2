@@ -43,3 +43,34 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+REDLINE is an independent utility. This product isn't affiliated with or
+endorsed by Grinding Gear Games in any way. Path of Exile and Path of Exile 2
+are trademarks of Grinding Gear Games. Game terminology and data belong to
+their respective owners. This project is not endorsed by Kakao Games.
+
+Original trade client and macOS components adapted from PoEPriceCheck (MIT)
+https://github.com/FuzzySideUp/PoEPriceCheck/tree/9c1dec320ae92713fea27170152c4c58f9813b62
+
+Data sources for item matching, campaign help and reference prices:
+https://www.pathofexile.com/developer/docs/reference
+https://www.pathofexile.com/api/trade2/data/items
+https://www.pathofexile.com/api/trade2/data/stats
+https://poe.kakaogames.com/api/trade2/data/items
+https://poe.kakaogames.com/api/trade2/data/stats
+https://repoe-fork.github.io/poe2/
+https://poe2db.tw/kr/Act_4
+https://poe2.kakaogames.com/news/1466
+https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency
+https://poe2.kakaogames.com/trade2/search/poe2/Conquerors%20of%20Wraeclast
+
+The bundled reference snapshot is dated 2026-12-29 23:27 KST.
+It is not an offer to buy or sell anything. The trade website endpoints
+are outside the supported developer API and can change or become unavailable.
+No credentials or automated game input are needed.
+
+Windows optical recognition uses PaddlePaddle PP-OCRv5 mobile models,
+Apache License 2.0. Exact model revisions are in tools/ocr_models.py
+and licenses/PaddleOCR-Models.txt in the Windows archive. The Windows
+archive also includes the notices distributed with .NET, WinForms, SkiaSharp,
+ONNX Runtime and System.Numerics.Tensors.
