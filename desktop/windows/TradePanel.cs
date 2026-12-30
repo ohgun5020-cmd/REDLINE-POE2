@@ -110,7 +110,7 @@ internal sealed partial class MainWindow {
             string? bothLow=(scope==Scope.All?page:live?.Comparison)?.Minimum?.Original;
             if(instantLow!=null)left+="   "+instantLow;
             if(bothLow!=null)right+="   "+bothLow;
-            message=page.LargeGap?"최저가가 두 번째 가격의 ⅓ 이하예요. 판매 전 매물을 확인하세요.":
+            message=page.LargeGap?"2위가 최저가의 3배 이상이에요. 판매 전 매물을 확인하세요.":
                 page.Sample.Warning.Length>0?page.Sample.Warning+" · 등급 보류":
                 page.Minimum==null?"비교할 수 있는 매물이 없어요. 조건이나 거래 방식을 확인하세요.":
                 !page.Page.IsCurrent(DateTimeOffset.UtcNow)?"이전에 조회한 매물이에요. ‘다시 조회’로 새 가격을 확인하세요.":

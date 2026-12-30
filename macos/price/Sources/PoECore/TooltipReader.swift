@@ -177,7 +177,12 @@ public enum TooltipReader {
             if c.lines.count >= 4 {
                 func spread(_ v: [CGFloat]) -> Double {
                     let m = v.reduce(0, +) / CGFloat(v.count)
-                    return Double(sqrt(v.map { ($0 - m) * ($0 - m) }.reduce(0, +) / CGFloat(v.count)))
+                    var sum: CGFloat = 0
+                    for x in v {
+                        let delta: CGFloat = x - m
+                        sum += delta * delta
+                    }
+                    return Double(sum / CGFloat(v.count)).squareRoot()
                 }
                 let right = spread(c.lines.map(\.rect.maxX)), mid = spread(c.lines.map(\.rect.midX))
                 if right < 0.5 * mid { s -= 20 }
