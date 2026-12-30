@@ -66,9 +66,9 @@ function tradeSpec(v,values,mode='instant') {
  if(unique&&!v.base)return null;
  const rarity=unique?'unique':({희귀:'rare',rare:'rare',마법:'magic',magic:'magic'}[values.rarity]||'normal');
  const type={rarity:{option:rarity}},equipment={};
- if(values.level)type.ilvl={min:+values.level};
+ if(values.level)type.ilvl={min:['rare','magic'].includes(rarity)?Math.max(1,+values.level-10):+values.level};
  if(+values.holes>0)equipment.total_augment_sockets={min:+values.holes};
- if(+values.quality>0)equipment.quality={min:+values.quality};
+ if(+values.quality>0)type.quality={min:+values.quality};
  const filters={
    misc_filters:{filters:{corrupted:{option:String(Boolean(v.corrupt||values.corrupt))},mirrored:{option:String(Boolean(values.mirrored))}}},
    type_filters:{filters:type}
@@ -87,7 +87,7 @@ async function tradeLink(league,spec) {
  return tradeHome(league)+'/'+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function builder(db) {
- const aliases=new Map(Object.entries({엑잘:'exaltedorb',엑잘티드:'exaltedorb',엑자일:'exaltedorb',엑잘오브:'exaltedorb',제왕:'regalorb',리갈:'regalorb',신성:'divineorb',디바인:'divineorb',카오스:'chaosorb',소멸:'orbofannulment',바알:'vaalorb',연금:'orbofalchemy',진화:'orboftransmutation',확장:'orbofaugmentation',div:'divineorb',ex:'exaltedorb',regal:'regalorb',chaos:'chaosorb',divine:'divineorb',exalted:'exaltedorb',exalt:'exaltedorb',aug:'orbofaugmentation',transmute:'orboftransmutation',c:'chaosorb',슬리버텅활:'slivertongue'}));
+ const aliases=new Map(Object.entries({엑잘:'exaltedorb',엑잘티드:'exaltedorb',엑자일:'exaltedorb',엑잘오브:'exaltedorb',제왕:'regalorb',리갈:'regalorb',신성:'divineorb',디바인:'divineorb',카오스:'chaosorb',소멸:'orbofannulment',바알:'vaalorb',연금:'orbofalchemy',진화:'orboftransmutation',div:'divineorb',ex:'exaltedorb',regal:'regalorb',chaos:'chaosorb',divine:'divineorb',exalted:'exaltedorb',exalt:'exaltedorb',aug:'orbofaugmentation',transmute:'orboftransmutation',c:'chaosorb',슬리버텅활:'slivertongue'}));
  const all=db.prices.filter(v=>v.kind!=='other').concat(db.bases);
  const items=all.map((v,i)=>({id:i,v,names:[fold(v.kr),fold(v.en)].filter(Boolean),base:[fold(v.baseKR),fold(v.base)].filter(Boolean)}));
  const index=new Map();
@@ -197,7 +197,7 @@ function builder(db) {
    for(const line of String(s??'').split(/[\n;|]/).map(x=>x.trim()).filter(Boolean)){
     const m=line.match(/^(?:~(?:b\/o|price)\s+)?(\d{1,8}(?:\.\d{1,8})?)\s*([a-z가-힣][a-z가-힣 ’'-]{0,55}?)개?$/i);
     if(!m||+m[1]<=0){invalid++;continue}
-    const cur=(index.get(nameKey(m[2]))||[]).find(a=>a.v.cat==='Currency')?.v;
+    const cur=(index.get(nameKey(fold(m[2])==='확장'?'Orb of Augmentation':m[2]))||[]).find(a=>a.v.cat==='Currency')?.v;
     if(!cur){unknown++;continue}
     const unit=cur.en==='Exalted Orb'?1:rateTable?rateTable.get(cur.en):cur.div*db.rate;
     if(!positive(unit)){unknown++;continue}
