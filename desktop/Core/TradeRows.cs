@@ -19,8 +19,10 @@ public sealed record PricedAsk(PublicAsk Ask,string Unit,decimal? Ex) {
 public sealed record PricedPage(TradePage Page,Conversion Rates,PricedAsk[] Rows,int Unpriced,bool SameUnitOnly) {
     public PricedAsk? Minimum=>Rows.Length>0?Rows[0]:null;
     public PricedAsk? Next=>Rows.Length>1?Rows[1]:null;
-    public bool LargeGap=>Minimum!=null&&Next!=null&&(SameUnitOnly
-        ?Next.Ask.Amount>=Minimum.Ask.Amount*3:Next.Ex>=Minimum.Ex*3);
+    public PricedAsk? Third=>Rows.Length>2?Rows[2]:null;
+    public PriceSample Sample=>PriceSample.From(Rows.Select(r=>SameUnitOnly?r.Ask.Amount:r.Ex??0m),0,SameUnitOnly?Rows.Length:Unpriced);
+    public bool LargeGap=>Sample.LargeGap;
+    public decimal? Median=>Sample.Median;
     public string Caption=>Page.Spec.Scope.Caption();
     public string Comparison=>Rows.Length==0?"비교 불가":Rows.Length+"건 중 최저가";
     public static PricedPage Price(TradePage page,Conversion rates) {

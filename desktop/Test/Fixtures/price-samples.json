@@ -1,0 +1,347 @@
+{
+  "Rates": {
+    "exalted": 1.0,
+    "chaos": 25.702176,
+    "divine": 379.2,
+    "aug": 0.29361456,
+    "transmute": 0.3238368
+  },
+  "Groups": [
+    {
+      "Item": "전쟁광 활 82렙 3홈",
+      "Scope": "All",
+      "Asks": [
+        {
+          "Amount": 1.0,
+          "Unit": "exalted",
+          "Ex": 1.0
+        },
+        {
+          "Amount": 8.0,
+          "Unit": "chaos",
+          "Ex": 205.617408
+        },
+        {
+          "Amount": 26.0,
+          "Unit": "divine",
+          "Ex": 9859.2
+        },
+        {
+          "Amount": 26.0,
+          "Unit": "divine",
+          "Ex": 9859.2
+        },
+        {
+          "Amount": 26.0,
+          "Unit": "divine",
+          "Ex": 9859.2
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        }
+      ]
+    },
+    {
+      "Item": "전쟁광 활 82렙 3홈",
+      "Scope": "Instant",
+      "Asks": [
+        {
+          "Amount": 26.0,
+          "Unit": "divine",
+          "Ex": 9859.2
+        },
+        {
+          "Amount": 26.0,
+          "Unit": "divine",
+          "Ex": 9859.2
+        },
+        {
+          "Amount": 26.0,
+          "Unit": "divine",
+          "Ex": 9859.2
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 27.0,
+          "Unit": "divine",
+          "Ex": 10238.4
+        },
+        {
+          "Amount": 28.0,
+          "Unit": "divine",
+          "Ex": 10617.6
+        },
+        {
+          "Amount": 28.0,
+          "Unit": "divine",
+          "Ex": 10617.6
+        }
+      ]
+    },
+    {
+      "Item": "슬리버텅 맹신자 활",
+      "Scope": "All",
+      "Asks": [
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "transmute",
+          "Ex": 0.3238368
+        }
+      ]
+    },
+    {
+      "Item": "슬리버텅 맹신자 활",
+      "Scope": "Instant",
+      "Asks": [
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "aug",
+          "Ex": 0.29361456
+        },
+        {
+          "Amount": 1.0,
+          "Unit": "transmute",
+          "Ex": 0.3238368
+        }
+      ]
+    },
+    {
+      "Item": "슬리버텅 룬벼림 맹신자 활",
+      "Scope": "All",
+      "Asks": [
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 3.0,
+          "Unit": "chaos",
+          "Ex": 77.106528
+        },
+        {
+          "Amount": 4.0,
+          "Unit": "chaos",
+          "Ex": 102.808704
+        },
+        {
+          "Amount": 4.0,
+          "Unit": "chaos",
+          "Ex": 102.808704
+        },
+        {
+          "Amount": 4.0,
+          "Unit": "chaos",
+          "Ex": 102.808704
+        }
+      ]
+    },
+    {
+      "Item": "슬리버텅 룬벼림 맹신자 활",
+      "Scope": "Instant",
+      "Asks": [
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 2.0,
+          "Unit": "chaos",
+          "Ex": 51.404352
+        },
+        {
+          "Amount": 3.0,
+          "Unit": "chaos",
+          "Ex": 77.106528
+        },
+        {
+          "Amount": 4.0,
+          "Unit": "chaos",
+          "Ex": 102.808704
+        },
+        {
+          "Amount": 4.0,
+          "Unit": "chaos",
+          "Ex": 102.808704
+        },
+        {
+          "Amount": 4.0,
+          "Unit": "chaos",
+          "Ex": 102.808704
+        },
+        {
+          "Amount": 4.0,
+          "Unit": "chaos",
+          "Ex": 102.808704
+        }
+      ]
+    }
+  ]
+}

@@ -22,28 +22,27 @@ public static class TradeCards {
     public static Card Result(Catalog c,ItemInfo info,PricedPage result,PricedPage? other=null,Quote? reference=null) {
         var pg=result.Page;var s=pg.Spec;var low=result.Minimum;
         if(low==null){
-            string reason=pg.Total==0?"등록 매물 없음":result.Unpriced>0?"화폐별 환율 확인 필요":"맞는 매물 없음";
+            string reason=pg.Total==0?"등록 매물 없음":result.Unpriced>0?"환율 미확인":"맞는 매물 없음";
             return Unavailable(c,s,info,reference,reason,pg);
         }
         var white=s.White?c.Evaluate(s.Item,info):null;
-        bool unsure=info.NameEstimated||s.JustBase||s.Unidentified||s.Mirrored||s.White&&(white?.Blocked==true||white?.Missing.Length>0)||result.Unpriced>0;
+        var sample=result.Sample;
+        bool unsure=sample.Hold||info.NameEstimated||s.JustBase||s.Unidentified||s.Mirrored||s.White&&(white?.Blocked==true||white?.Missing.Length>0)||result.Unpriced>0;
         bool canGrade=low.Ex!=null&&!unsure;
         int tier=canGrade?Catalog.Grade(low.Ex!.Value):0;
         string action=tier switch{
             3=>"그레이트  ·  거래소용",2=>"굿  ·  창고용",
             1 when s.Unique||s.Rare=>"노멀  ·  옵션 확인",
-            1 when white?.Matched!=null=>"노멀  ·  제작용 보관",1=>"노멀  ·  상점판매용",_=>"판정 보류"
+            1 when white?.Matched!=null=>"노멀  ·  제작용 보관",1=>"노멀  ·  상점판매용",_=>"시세 확인 필요  ·  등급 보류"
         };
         string title=low.Original;
         if(low.Ex is decimal x&&low.Ask.Unit!="exalted")title+="   ≈ "+Catalog.Ex(x);
-        string second=result.Next!=null?"    /    다음 "+result.Next.Original:"    /    단일 매물";
-        string detail=result.Comparison+second;
+        string detail=sample.Detail(result.SameUnitOnly?low.Unit:null);
         string shortHint=s.Scope.Detail();
         var flags=new List<string>();
-        if(info.NameEstimated)flags.Add("이름 추정 · 아이템을 확인하세요.");
-        if(result.LargeGap)flags.Add("두 번째 가격과 3배 이상 차이");
-        if(result.Unpriced>0)flags.Add("환율 미확인 "+result.Unpriced+"건 제외");
-        if(result.SameUnitOnly)flags.Add("같은 화폐로만 비교 · 환율 미확인");
+        if(sample.Warning.Length>0)flags.Add(sample.Warning);
+        if(info.NameEstimated)flags.Add("아이템 인식 불확실");
+        if(result.SameUnitOnly)flags.Add("같은 화폐로만 비교");
         if(s.JustBase)flags.Add("옵션을 읽지 못해 베이스만 비교했어요.");
         else if(s.Rare&&!s.Unidentified)flags.Add("유사 옵션 기준 · 실제 옵션을 확인하세요.");
         if(s.White&&white!=null){
@@ -56,10 +55,10 @@ public static class TradeCards {
         if(s.Unidentified)flags.Add("미확인 장비 · 등급 확인");
         if(other?.Minimum!=null&&other.Page.Spec.Scope!=s.Scope&&other.Page.Spec.CriteriaKey==s.CriteriaKey&&
             other.Page.IsCurrent(DateTimeOffset.UtcNow))
-            flags.Insert(0,other.Page.Spec.Scope.Short()+" 최저 "+other.Minimum.Original);
+            flags.Add(other.Page.Spec.Scope.Short()+" 최저 "+other.Minimum.Original);
         if(!result.Rates.Info.Updated&&low.Ask.Unit!="exalted"&&!result.SameUnitOnly)flags.Add("내장 환율");
         string hint=flags.Count==0?shortHint:string.Join("   /   ",flags);
-        string source="거래소  ·  "+pg.When.ToOffset(TimeSpan.FromHours(9)).ToString("HH:mm:ss")+" KST  ·  검색 "+pg.Total.ToString("N0")+"건";
+        string source=(pg.Cached?"캐시":"거래소 조회")+"  ·  "+pg.When.ToOffset(TimeSpan.FromHours(9)).ToString("HH:mm:ss")+" KST  ·  "+sample.Count+"건 중 최저가  ·  검색 "+pg.Total.ToString("N0")+"건";
         if(pg.Rejected>0)source+="  ·  조건 제외 "+pg.Rejected+"건";
         if(pg.Cached)source+="  ·  90초 이내 재사용";
         return new("거래소  /  "+s.Scope.Caption()+"  /  "+s.Category,s.Title,Description(s),tier,action,title,detail,hint,source,Actions);

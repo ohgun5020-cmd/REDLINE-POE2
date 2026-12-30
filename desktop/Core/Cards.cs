@@ -49,15 +49,19 @@ public static class Cards {
         string stamp=pending?"시세 갱신 중  ·  내장가 표시":quote.Stamp;
         return new(prefix+category,p.Kr,sub,tier,tag,Catalog.Ex(value),line,hint,"poe.ninja  ·  "+stamp+"  ·  매물 최저가 별도");
     }
-    public static Card Offers(Compared result,Conversion c,bool both,string item="") {
+    public static Card Offers(Compared result,Conversion c,bool both,string item="",bool unique=false,bool uncertain=false) {
         var pick=both?result.Both:result.Instant;
-        var tier=pick==null?0:Catalog.Grade(pick.Price);
-        var caption=both?"즉시 구매 + 직접 거래":"즉시 구매만";
-        var info=both?"판매자와 귓속말로 거래하는 매물도 포함":"판매자 응답 없이 바로 구매할 수 있는 매물";
-        return new("입력한 매물 비교",item==""?caption:item,item==""?info:caption+"  /  "+info,tier,
-           pick==null?"입력 대기":Rank(tier)+"  ·  "+Use(tier),pick?.Short??"가격을 입력하세요",
-           "즉시 "+(result.Instant==null?"—":Catalog.Ex(result.Instant.Price))+"    /    직접 포함 "+(result.Both==null?"—":Catalog.Ex(result.Both.Price)),
-           $"즉시 구매 {result.InstantCount}건, 직접 거래 {result.DirectCount}건"+(result.Invalid>0?$". 가격을 읽을 수 없는 {result.Invalid}건은 제외했어요.":". 각 칸에 매물 한 건당 한 줄로 적으세요."),
-           "입력한 가격 중 최저가  ·  환율 "+c.Info.Stamp,"동일한 아이템·조건의 가격만 비교하세요");
+        var sample=both?result.BothSample:result.InstantSample;
+        int tier=pick==null||sample.Hold||uncertain?0:Catalog.Grade(pick.Price);
+        string caption=both?"즉시 구매 + 직접 거래":"즉시 구매만";
+        string action=tier==0?"시세 확인 필요  ·  등급 보류":Rank(tier)+"  ·  "+(tier==1&&unique?"옵션 확인":Use(tier));
+        string values="즉시 "+(result.Instant==null?"—":Catalog.Ex(result.Instant.Price))+"    /    직접 포함 "+(result.Both==null?"—":Catalog.Ex(result.Both.Price));
+        string hint=sample.Warning.Length>0?sample.Warning:uncertain?"등급과 옵션을 직접 비교하세요.":"같은 베이스와 조건의 매물만 입력하세요.";
+        var empty=pick==null&&sample.Invalid+sample.Unknown==0;
+        return new("직접 입력  /  "+caption,item==""?"수동 매물 비교":item,values,tier,
+           empty?"입력 대기":action,pick?.Short??(empty?"가격을 입력하세요":"가격 확인 필요"),
+           sample.Count==0?"한 줄에 가격 하나씩 입력하세요.":sample.Detail(),
+           hint,$"입력한 매물 {sample.Count}건 중 최저가  ·  환율 "+c.Info.Stamp,
+           $"즉시 구매 {result.InstantCount}건    /    직접 거래 {result.DirectCount}건");
     }
 }

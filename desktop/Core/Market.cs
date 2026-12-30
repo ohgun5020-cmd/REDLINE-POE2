@@ -11,7 +11,8 @@ public sealed record Quote(decimal Unit,decimal Rate,bool Updated,bool Thin,Date
 public sealed record Offer(decimal Price,decimal Number,string Currency) {
     public string Short=>Currency=="엑잘"?Catalog.Ex(Price):Catalog.Number(Number)+" "+Currency+"  ·  "+Catalog.Ex(Price);
 }
-public sealed record Compared(Offer? Instant,Offer? Both,int InstantCount,int DirectCount,int Invalid);
+public sealed record Compared(Offer? Instant,Offer? Both,int InstantCount,int DirectCount,int Invalid,
+                              PriceSample InstantSample,PriceSample BothSample);
 public sealed class Market(Catalog catalog):IDisposable {
     sealed record Point(decimal Divine,bool Thin);
     sealed record Sheet(DateTimeOffset Stamp,decimal Rate,Dictionary<string,Point> Data,Dictionary<string,string> Units);
@@ -105,9 +106,9 @@ public sealed class Conversion(Catalog catalog,IReadOnlyDictionary<string,decima
         if(amount<=0 || amount>1000000000m)return null;
         if(currency=="exalted")return amount;
         if(!countOld&&DateTimeOffset.UtcNow-info.Time>TimeSpan.FromHours(2))return null;
-        if(currency=="divine"&&info.Rate>0)return amount*info.Rate;
+        if(currency=="divine")return info.Rate>0&&info.Rate<=decimal.MaxValue/1000000000m?amount*info.Rate:null;
         var name=CurrencyName(currency);
-        return rates.TryGetValue(name,out var n)&&n>0?amount*n:null;
+        return rates.TryGetValue(name,out var n)&&n>0&&n<=decimal.MaxValue/1000000000m?amount*n:null;
     }
     string CurrencyName(string id){
         if(units!=null&&units.TryGetValue(id,out var found))return found;
@@ -128,20 +129,29 @@ public sealed class Conversion(Catalog catalog,IReadOnlyDictionary<string,decima
         var m=Price.Match(s);
         if(!m.Success||!decimal.TryParse(m.Groups["a"].Value,NumberStyles.Number,CultureInfo.InvariantCulture,out var n)||n<=0||n>99999999)return null;
         var item=catalog.Currency(m.Groups["b"].Value);
-        if(item==null||!rates.TryGetValue(item.En,out var rate))return null;
+        if(item==null||!rates.TryGetValue(item.En,out var rate)||rate<=0||rate>decimal.MaxValue/100000000m)return null;
         string label=item.En switch{"Exalted Orb"=>"엑잘","Divine Orb"=>"신성","Chaos Orb"=>"카오스","Regal Orb"=>"제왕",_=>item.Kr};
         return new(n*rate,n,label);
     }
     public Compared Compare(string instant,string direct) {
-        int invalid=0;
+        int invalid=0,unknown=0;
         Offer[] Read(string body){
             var values=new List<Offer>();
             foreach(var line in body.Split(['\n',';','|'],StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)){
-                var x=Parse(line);if(x!=null)values.Add(x);else invalid++;
+                var x=Parse(line);
+                if(x!=null){values.Add(x);continue;}
+                var match=line.Length<=100?Price.Match(line):Match.Empty;
+                if(match.Success&&decimal.TryParse(match.Groups["a"].Value,NumberStyles.Number,CultureInfo.InvariantCulture,out var n)&&n>0&&n<=99999999)
+                    unknown++;
+                else invalid++;
             }
-            return values.ToArray();
+            return values.OrderBy(p=>p.Price).ToArray();
         }
-        var i=Read(instant);var d=Read(direct);
-        return new(i.MinBy(p=>p.Price),i.Concat(d).MinBy(p=>p.Price),i.Length,d.Length,invalid);
+        var i=Read(instant);
+        var one=PriceSample.From(i.Select(p=>p.Price),invalid,unknown);
+        var d=Read(direct);
+        var all=i.Concat(d).OrderBy(p=>p.Price).ToArray();
+        return new(i.FirstOrDefault(),all.FirstOrDefault(),i.Length,d.Length,invalid+unknown,one,
+                   PriceSample.From(all.Select(p=>p.Price),invalid,unknown));
     }
 }

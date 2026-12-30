@@ -9,7 +9,8 @@ internal sealed partial class MainWindow {
     }
     void ClearSelectedItem(bool readingNow=false){
         if(closed||changing)return;
-        Cancel(ref priceWork);ResetListings();product=null;details=new();quote=null;lastHit=new([],new(),false);screenSource=false;
+        Cancel(ref priceWork);Cancel(ref ratesWork);ResetListings();product=null;details=new();quote=null;lastHit=new([],new(),false);screenSource=false;
+        compareKey=compareName="";ClearPrices();
         changing=true;itemList.Items.Clear();if(readingNow)item.Clear();changing=false;UpdateInputs();
         itemStatus.Text=readingNow?"아이템 설명을 읽고 있어요.":"한글·영어로 검색하거나 Ctrl + V로 붙여넣으세요.";
         SetPriceCard(readingNow?new Card("아이템 시세","아이템 읽는 중","새 아이템을 확인하고 있어요.",0,"화면 인식",
@@ -48,8 +49,10 @@ internal sealed partial class MainWindow {
         if(changing||product==null)return;
         int? Read(TextBox v)=>v.Text.Trim()==""?null:int.TryParse(v.Text,out int n)?n:-1;
         details=details with {Count=Read(count)??1,Level=Read(level),Sockets=Read(sockets),Quality=Read(quality)};
-        if(product.Kind=="currency"){UpdatePriceCard(false,priceWork!=null);return;}
-        Cancel(ref priceWork);ResetListings();dirty=tradeOn.Checked;ChangeNotice();
+        if(product.Kind=="currency"){
+            Cancel(ref priceWork);SetComparisonItem();UpdatePriceCard(false,false);return;
+        }
+        Cancel(ref priceWork);ResetListings();SetComparisonItem();dirty=tradeOn.Checked;ChangeNotice();
     }
     async void ChooseProduct(Product selected,ItemInfo info,bool ocr,bool floating) {
         if(closed)return;
@@ -100,7 +103,7 @@ internal sealed partial class MainWindow {
         }
     }
     void SetComparisonItem(){
-        string key=product==null?"":product.Label+" · "+details.Summary+" · "+lastSpec?.CriteriaKey;
+        string key=product==null?"":product.Label+" · "+details.Summary+" · "+details.Count+" · "+lastSpec?.CriteriaKey;
         if(key==compareKey)return;
         compareKey=key;compareName=product==null?"":product.Kr+(product.Kind=="unique"?" · "+product.BaseKR:
             product.Kind=="base"&&details.Summary.Length>0?" · "+details.Summary:"");
@@ -111,7 +114,8 @@ internal sealed partial class MainWindow {
     async void UpdateRates(){
         Cancel(ref ratesWork);var job=ratesWork=new CancellationTokenSource();
         try{
-            conversion=await market.Rates(false,job.Token);if(closed||job!=ratesWork)return;
+            var local=await market.Rates(false,job.Token);if(closed||job!=ratesWork)return;
+            conversion=local;
             RefreshComparison();
             if(online.Checked) {
                 var fresh=await market.Rates(true,job.Token);if(closed||job!=ratesWork)return;
@@ -124,7 +128,7 @@ internal sealed partial class MainWindow {
         if(conversion==null||closed)return;
         Style(justInstant,!showDirect);Style(includeDirect,showDirect);
         var result=conversion.Compare(instant.Text,direct.Text);
-        var card=Cards.Offers(result,conversion,showDirect,compareName);
+        var card=Cards.Offers(result,conversion,showDirect,compareName,product?.Kind=="unique",details.NameEstimated||details.Blocked);
         offerDisplay.Change(Render.Price(card,ui));
         compareStatus.Text=result.Invalid==0?$"1신성 = {Catalog.Ex(conversion.Info.Rate)}    /    {conversion.Info.Stamp}":
             $"인식하지 못한 {result.Invalid}줄 제외  ·  예) 3엑잘, 1신성, 2 chaos";

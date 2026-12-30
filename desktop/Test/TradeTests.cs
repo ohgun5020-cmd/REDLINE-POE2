@@ -99,7 +99,7 @@ internal static class TradeTests {
         using var slow=new TradeClient(delayed,()=>when);
         try{await slow.Find(test,timeout.Token);Check(false,"cancellation");}catch(OperationCanceledException){Check(delayed.Reads.Count<2,"cancelled before fetch");}
         var card=TradeCards.Result(c,new(82,3,20),best);
-        Check(card.Primary=="24 엑잘"&&card.Tag.Contains("그레이트")&&card.Hint.Contains("3배"),"visible low and warning");
+        Check(card.Primary=="24 엑잘"&&card.Tier==0&&card.Tag.Contains("시세 확인 필요")&&card.Hint.Contains("3배")&&card.Detail.Contains("중앙값"),"visible low and warning");
         var emptyCard=TradeCards.Result(c,new(82,3,20),PricedPage.Price(none,rate));
         Check(emptyCard.Tier==0&&emptyCard.Tag.Contains("미확인")&&emptyCard.Detail.Contains("SSS"),"no results, keep crafting protection");
         var noFx=TradeCards.Result(c,new(82,3,20),single);

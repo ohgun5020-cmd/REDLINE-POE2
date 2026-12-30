@@ -144,6 +144,6 @@ if(args.Contains("render")){
 
 if(args.Contains("trade"))await LiveTrade.Check(catalog,market,args);
 
-if(args.Contains("unit"))await TradeTests.Run(catalog);
+if(args.Contains("unit")){await TradeTests.Run(catalog);PriceTests.Run(catalog,cv,args.Contains("render"));}
 
 if(args.Contains("pipe"))await Pipeline.Run(catalog,market,args.Contains("webquote"),args.Contains("bench"));
