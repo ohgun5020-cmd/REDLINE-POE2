@@ -62,7 +62,7 @@ public sealed class Market(Catalog catalog):IDisposable {
             string path=exchange?"exchange/current":"stash/current/item";
             var url="https://poe.ninja/poe2/api/economy/"+path+"/overview?league="+Uri.EscapeDataString(catalog.Db.League)+"&type="+Uri.EscapeDataString(cat);
             using var request=new HttpRequestMessage(HttpMethod.Get,url);
-            request.Headers.UserAgent.ParseAdd("REDLINE-Desktop/1.1 (personal; PoEPriceCheck port)");
+            request.Headers.UserAgent.ParseAdd("REDLINE-Desktop/1.2.0 (personal; PoEPriceCheck port)");
             using var response=await http.SendAsync(request,token).ConfigureAwait(false);
             if(!response.IsSuccessStatusCode){
                 waitUntil[cat]=now.Add(response.Headers.RetryAfter?.Delta??TimeSpan.FromMinutes(3));return null;

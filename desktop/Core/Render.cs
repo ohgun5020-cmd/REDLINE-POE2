@@ -6,8 +6,8 @@ public static class Render {
     public const int Width=508;
     public const int PriceHeight=344;
     public const int GuideHeight=432;
-    static readonly SKTypeface regular=SKTypeface.FromFamilyName(OperatingSystem.IsWindows()?"Malgun Gothic":"Apple SD Gothic Neo",SKFontStyle.Normal);
-    static readonly SKTypeface bold=SKTypeface.FromFamilyName(OperatingSystem.IsWindows()?"Malgun Gothic":"Apple SD Gothic Neo",SKFontStyle.Bold);
+    static SKTypeface regular=>KoreanFont.Normal;
+    static SKTypeface bold=>KoreanFont.Bold;
     static SKColor C(string c)=>SKColor.Parse("#"+c);
     const string ink="F4F3EF",ivory="FFE2AC",sub="BDC6D0",quiet="97A5B4",sea="60E1C1",rose="FF7E72",sand="E6BB76";
     public static string Accent(int tier)=>tier switch{3=>ivory,2=>sea,1=>"B9C1C8",_=>"ADCFF6"};
@@ -22,7 +22,15 @@ public static class Render {
         using var f=new SKFont(strong?bold:regular,size){Edging=SKFontEdging.Antialias};
         using var p=Paint(col);
         while(f.MeasureText(s)>max&&f.Size>Math.Max(12,size*.73f))f.Size-=.5f;
-        if(f.MeasureText(s)>max){while(s.Length>0&&f.MeasureText(s+"…")>max)s=s[..^1];s+="…";}
+        if(f.MeasureText(s)>max){
+            int lo=0,hi=s.Length;
+            while(lo<hi){
+                int mid=(lo+hi+1)/2;
+                if(f.MeasureText(s[..mid]+"…")<=max)lo=mid;else hi=mid-1;
+            }
+            if(lo>0&&char.IsHighSurrogate(s[lo-1]))lo--;
+            s=s[..lo]+"…";
+        }
         c.DrawText(s,x,y,align,f,p);
         return f.MeasureText(s);
     }

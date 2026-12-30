@@ -27,7 +27,7 @@ public sealed class TradeClient:IDisposable {
     internal TradeClient(HttpMessageHandler handler,Func<DateTimeOffset> now) {
         clock=now;
         http=new(handler){Timeout=TimeSpan.FromSeconds(8),MaxResponseContentBufferSize=5*1024*1024};
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("REDLINE-Desktop/1.1 (personal Windows price check based on github.com/FuzzySideUp/PoEPriceCheck)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("REDLINE-Desktop/1.2.0 (personal Windows price check based on github.com/FuzzySideUp/PoEPriceCheck)");
         http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
     }
     static string Key(TradeSpec spec)=>spec.League+"|"+spec.Serialize();

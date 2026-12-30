@@ -16,8 +16,7 @@ public static class Diagnostics {
         using var paint=new SKPaint{IsAntialias=true,Color=new SKColor(9,11,14)};
         int mid=guide?w-192:w/2;
         if(!guide)c.DrawRect(mid-230,100,460,270,paint);
-        using var face=SKTypeface.FromFamilyName(OperatingSystem.IsWindows()?"Malgun Gothic":"Apple SD Gothic Neo",SKFontStyle.Normal);
-        using var font=new SKFont(face,px);
+        using var font=new SKFont(KoreanFont.Normal,px);
         paint.Color=SKColor.Parse(guide?"#ead19a":"#ded4b4");
         c.DrawText(title,mid,guide?48:145,SKTextAlign.Center,font,paint);
         font.Size=px*.86f;

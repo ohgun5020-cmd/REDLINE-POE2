@@ -115,6 +115,7 @@ if(args.Contains("live")){
 if(args.Contains("regions")||args.Contains("ocr")||args.Contains("fixture"))OcrTests.Run(catalog,args);
 
 if(args.Contains("render")){
+    Console.WriteLine("Korean font "+KoreanFont.Family);
     Directory.CreateDirectory(".build/design");
     foreach(var (file,text) in new[]{("great","엑잘 12개"),("good","엑잘"),("normal","제왕"),("base","전쟁광 활 82렙 3홈"),("unique","슬리버텅 룬벼림 맹신자 활"),("uniquealt","슬리버텅 맹신자 활"),("ask","전쟁광 활"),("miss","슬리버텅")}){
         var hit=catalog.Parse(text);var p=hit.Chosen;var card=p==null?Cards.Missing(hit):Cards.Build(catalog,p,hit.Info,market.Local(p),false,true);

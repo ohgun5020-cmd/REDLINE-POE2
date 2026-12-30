@@ -35,7 +35,16 @@ internal sealed partial class MainWindow:Form {
     int Unit(float u)=>(int)Math.Round(u*ui);
     Font Face(float px,bool weight=false) {
         if(typefaces.TryGetValue((px,weight),out var f))return f;
-        return typefaces[(px,weight)]=new Font("Malgun Gothic",Math.Max(10,px*ui),weight?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);
+        return typefaces[(px,weight)]=new Font(KoreanFont.Family,Math.Max(10,px*ui),weight?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);
+    }
+    const TextFormatFlags MeasureFlags=TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix;
+    Font Fit(string text,int width,int height,float size,bool weight){
+        for(float px=size;px>=10;px-=.5f){
+            var face=Face(px,weight);
+            var m=TextRenderer.MeasureText(text,face,Size.Empty,MeasureFlags);
+            if(m.Width<=Unit(width)&&m.Height<=Unit(height))return face;
+        }
+        return Face(10,weight);
     }
     T Put<T>(Control root,T ctl,int x,int y,int w,int h)where T:Control {
         ctl.SetBounds(Unit(x),Unit(y),Unit(w),Unit(h));root.Controls.Add(ctl);return ctl;
@@ -45,7 +54,7 @@ internal sealed partial class MainWindow:Form {
             Font=Face(size,bold),ForeColor=col??soft,BackColor=Color.Transparent},x,y,w,h);
     }
     Button Push(Control host,string s,int x,int y,int w,int h,Action action,bool accent=false){
-        var b=new Button{FlatStyle=FlatStyle.Flat,Text=s,Font=Face(14,true),ForeColor=accent?paper:white,
+        var b=new Button{FlatStyle=FlatStyle.Flat,Text=s,Font=Fit(s,w-7,h-5,14,true),ForeColor=accent?paper:white,
             BackColor=accent?mint:field,UseVisualStyleBackColor=false,Cursor=Cursors.Hand,TabStop=true,UseMnemonic=false};
         b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=accent?Color.FromArgb(151,241,218):Color.FromArgb(58,73,88);
         b.Click+=(_,_)=>action();return Put(host,b,x,y,w,h);
@@ -92,12 +101,16 @@ internal sealed partial class MainWindow:Form {
         var screen=Screen.PrimaryScreen?.WorkingArea??new Rectangle(0,0,1280,720);
         ui=Math.Clamp(Math.Min(Math.Min((screen.Width-36f)/988,(screen.Height-75f)/666),Math.Max(1,screen.Height/1060f)),.68f,1.7f);
         SuspendLayout();AutoScaleMode=AutoScaleMode.None;BackColor=paper;ForeColor=white;Font=Face(14);
-        Text="REDLINE   v1.1    /    POE 2   1.0     ·     Windows";MaximizeBox=false;FormBorderStyle=FormBorderStyle.FixedSingle;
+        Text="REDLINE   v1.2.0    /    POE 2   1.0     ·     Windows";MaximizeBox=false;FormBorderStyle=FormBorderStyle.FixedSingle;
         StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(Unit(988),Unit(666));DoubleBuffered=true;
         try{Icon=Icon.ExtractAssociatedIcon(Environment.ProcessPath!);}catch{ShowIcon=false;}
-        Caption(this,"REDLINE",25,13,120,42,26,true,coral);
-        Caption(this,"v1.1",144,20,45,34,13,true,cream);
-        Caption(this,"POE 2    /    1.0     •     "+book.Db.League,182,19,405,34,14,true,soft);
+        var logo=Caption(this,"REDLINE",25,13,154,42,26,true,coral);
+        logo.AutoEllipsis=false;
+        logo.Font=Fit("REDLINE",148,40,26,true);
+        var version=Caption(this,"v1.2.0",181,20,65,34,13,true,cream);
+        version.Font=Fit(version.Text,63,32,13,true);
+        var league=Caption(this,"POE 2    /    "+book.Db.League,250,19,342,34,14,true,soft);
+        league.Font=Fit(league.Text,340,32,14,true);
         stateLabel=Caption(this,"게임을 기다리는 중",595,16,362,34,14,true,mint);stateLabel.TextAlign=ContentAlignment.MiddleRight;
         string[] names=["Ctrl + D    시세","수동 비교","Tab    길잡이","설정 · 도움말","거래소 매물"];
         int[] order=[0,2,3,4,1];

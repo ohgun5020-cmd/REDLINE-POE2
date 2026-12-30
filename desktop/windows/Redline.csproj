@@ -18,7 +18,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <Company>REDLINE</Company>
     <Product>REDLINE · POE 2 개인용 도우미</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>ko;en</SatelliteResourceLanguages>
     <ApplicationIcon>redline.ico</ApplicationIcon>
