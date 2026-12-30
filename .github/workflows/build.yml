@@ -50,6 +50,12 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tools/requirements.txt
       - run: python tools/package_windows.py
+      - name: Exercise the Windows UI and launch the extracted portable build twice
+        shell: pwsh
+        run: |
+          $package = Get-ChildItem -Path dist -Filter "*-Windows-x64-*.zip" -File
+          if ($package.Count -ne 1) { throw "One Windows package expected" }
+          dotnet run --project desktop/WinTest -c Release -- $package.FullName
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64
