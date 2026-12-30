@@ -37,7 +37,9 @@ def check():
         assert "가격 편차 주의" in text("#bothRows") and "11 엑잘" in text("#bothRows")
         page.click("#instant")
         assert "그레이트" in text("#decision")
+        page.click("#both")
         change("슬리버텅")
+        assert el("#instant").get_attribute("aria-pressed") == "true"
         assert el("#matches button").count() == 2 and el("#comparison").is_hidden()
         el("#matches button").first.click()
         first = text("#quote")

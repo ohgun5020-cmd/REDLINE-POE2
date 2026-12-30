@@ -17,15 +17,18 @@ out="$stage/REDLINE POE2"
 mkdir -p "$out"
 ditto "$(cat price/.cache/build-path)" "$out/PoEPriceCheck KR.app"
 ditto "$(cat guide/.cache/stage-dir)/POE2 길잡이.app" "$out/POE2 길잡이.app"
-cp ../licenses/THIRD-PARTY.txt price/KR-사용법.txt "$out/"
+cp ../licenses/THIRD-PARTY.txt price/KR-사용법.txt ../LICENSE "$out/"
 cp guide/'사용 안내.txt' "$out/길잡이-사용법.txt"
 cp ../REDLINE-PC.html "$out/"
 for app in "$out"/*.app; do
   codesign --verify --strict "$app"
   plutil -lint "$app/Contents/Info.plist"
+  exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
+  lipo -verify_arch arm64 "$app/Contents/MacOS/$exe"
 done
 archive=REDLINE-POE2-macOS-arm64-v1.2.0.zip
 ditto -c -k --sequesterRsrc --keepParent "$out" "$stage/$archive"
+unzip -tq "$stage/$archive"
 mv "$stage/$archive" ../dist/
 (cd ../dist && shasum -a 256 "$archive" > "$archive.sha256")
 print "완료  dist/$archive"

@@ -10,7 +10,7 @@ internal sealed partial class MainWindow {
     void ClearSelectedItem(bool readingNow=false){
         if(closed||changing)return;
         Cancel(ref priceWork);Cancel(ref ratesWork);ResetListings();product=null;details=new();quote=null;lastHit=new([],new(),false);screenSource=false;
-        compareKey=compareName="";ClearPrices();
+        scope=Scope.Instant;showDirect=false;compareKey=compareName="";ClearPrices();
         changing=true;itemList.Items.Clear();if(readingNow)item.Clear();changing=false;UpdateInputs();
         itemStatus.Text=readingNow?"아이템 설명을 읽고 있어요.":"한글·영어로 검색하거나 Ctrl + V로 붙여넣으세요.";
         SetPriceCard(readingNow?new Card("아이템 시세","아이템 읽는 중","새 아이템을 확인하고 있어요.",0,"화면 인식",
@@ -57,6 +57,7 @@ internal sealed partial class MainWindow {
     async void ChooseProduct(Product selected,ItemInfo info,bool ocr,bool floating) {
         if(closed)return;
         Cancel(ref priceWork);ResetListings();
+        if(product!=selected)scope=Scope.Instant;
         if(product!=selected||details!=info){compareKey=compareName="";ClearPrices();}
         product=selected;details=info;screenSource=ocr;quote=market.Local(selected);
         itemStatus.Text=selected.Label+(info.Corrupt&&!selected.Corrupt?"  ·  타락":"");UpdateInputs();

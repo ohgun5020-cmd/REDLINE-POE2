@@ -58,7 +58,9 @@ internal sealed partial class MainWindow {
         direct.Text="1엑잘";
         var comparison=conversion.Compare(instant.Text,direct.Text);
         Check(comparison.Instant?.Price==10 && comparison.Both?.Price==1 && comparison.BothSample.Hold,"offers");
+        scope=Scope.All;
         FillExample("슬리버텅");
+        Check(scope==Scope.Instant,"reset trade scope on item change");
         Check(instant.Text=="" && direct.Text=="" && product==null && itemList.Items.Count==2,"changed item");
         itemList.SelectedIndex=0;
         instant.Text="0.99엑잘";

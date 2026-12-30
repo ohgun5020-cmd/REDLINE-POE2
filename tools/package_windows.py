@@ -118,7 +118,7 @@ def main():
     models()
     run("dotnet", "restore", "Test/Test.csproj")
     run("dotnet", "restore", PROJECT, "-r", "win-x64")
-    run("dotnet", "run", "--project", "Test", "-c", "Release", "--no-restore", "--", "unit", "render", "ocr")
+    run("dotnet", "run", "--project", "Test", "-c", "Release", "--no-restore", "--", "unit", "render", "ocr", "pipe")
     with tempfile.TemporaryDirectory(dir=APP / ".build") as temp:
         run("dotnet", "publish", PROJECT, "-r", "win-x64", "--self-contained", "true",
             "--no-restore", "-c", "Release", "-o", temp)

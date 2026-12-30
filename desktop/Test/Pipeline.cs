@@ -7,7 +7,7 @@ static class Pipeline {
     static void Expect(bool ok,string name){if(!ok)throw new Exception("pipeline "+name);}
     static readonly string fixtureDir="../PoEPriceCheck/Fixtures/screens";
     public static async Task Run(Catalog c,Market m,bool external,bool bench=false){
-        using var ocr=new LocalOcr("models");ocr.Prepare(false);ocr.Prepare(true);
+        using var ocr=new LocalOcr("models");ocr.Prepare(false);
         var fake=new QuoteFixture();
         using var client=external?new TradeClient():new TradeClient(fake,()=>DateTimeOffset.UtcNow);
         var checker=new PriceCheck(c,client,m);
@@ -24,7 +24,7 @@ static class Pipeline {
         Expect(h.Chosen?.En=="Warmonger Bow"&&h.Info.Sockets==3&&h.Info.Level==82,"OCR white");
         var spec=TradeSpec.Make(c,h.Chosen!,h.Info,Scope.Instant)!;
         Expect(spec.White&&spec.Sockets==3&&spec.Level==82,"search spec");
-        fake.Fetch=QuoteFixture.Payload(QuoteFixture.Listing(1,75,"exalted"),QuoteFixture.Listing(2,11,"exalted"),QuoteFixture.Listing(3,1,"exalted",ilvl:81));
+        fake.Fetch=QuoteFixture.Payload(QuoteFixture.Listing(1,75,"exalted"),QuoteFixture.Listing(2,11,"exalted"),QuoteFixture.Listing(3,1,"exalted",ilvl:81),QuoteFixture.Listing(4,12,"exalted"));
         async Task<TradeView> Read(TradeSpec s,ItemInfo info){
             var view=await checker.Read(s,info,external,CancellationToken.None);
             var b=view.Listings;
@@ -45,7 +45,7 @@ static class Pipeline {
         Expect(Press(KeysDown.Ctrl|KeysDown.Shift|KeysDown.Left,ActionKey.Previous),"toggle instant");
         var cached=await checker.Read(spec,h.Info,external,CancellationToken.None);
         Expect(cached.Listings?.Page.Cached==true&&cached.Comparison?.Minimum?.Original==both.Listings!.Minimum?.Original,"cache switching");
-        if(!external)Expect(fake.Reads.Count==4&&both.Card.Tier==2&&both.Card.Hint.Contains("3배"),"gap");
+        if(!external)Expect(fake.Reads.Count==4&&both.Card.Tier==0&&both.Listings!.Sample.LargeGap&&both.Listings.Sample.Sparse&&both.Card.Tag.Contains("보류"),"gap");
         foreach(int size in new[]{17,23}){
             using var img=Diagnostics.Sample(false,false,"슬리버텅","룬벼림 맹신자 활",size);
             var chosen=c.DetectItem(ocr.Read(img,false,false,550,340),550,340);
@@ -61,6 +61,7 @@ static class Pipeline {
     }
     // Mirror Desktop.Region on fixture jpgs; no desktop access and no outbound requests.
     static void Benchmark(Catalog c,LocalOcr ocr){
+        if(!Directory.Exists(fixtureDir))throw new DirectoryNotFoundException("Optional PoEPriceCheck screen fixtures required for bench.");
         int hits=0,miss=0,wrong=0,est=0;
         foreach(var path in Directory.GetFiles(fixtureDir,"*.jpg").Order()){
             var label=Path.GetFileNameWithoutExtension(path);if(label.StartsWith("poe1"))continue;

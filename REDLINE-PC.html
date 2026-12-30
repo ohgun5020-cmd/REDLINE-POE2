@@ -653,6 +653,7 @@ function renderPrice(){
  note.textContent=(v.thin?'거래 자료가 적어요. ':'')+(coins?'거래 전 게임에서 현재 교환 비율을 확인하세요.':'저장된 고유템 참고가예요. 실제 최저가와 다를 수 있어요. 거래소에서 같은 베이스와 옵션 수치를 비교하세요.');
 }
 function refresh(input) {
+ mode="instant";
  parsed=logic.lookup(input);
  selection=parsed.auto?parsed.rows[0]:null;
  restoreConditions();
@@ -662,7 +663,7 @@ function refresh(input) {
    const b=newEl('button',nameOf(v),'pick');
    b.append(newEl('small',(parsed.isRare?'베이스':labels[v.kind])+' · '+v.en+(v.base?' · '+v.base:'')));
    b.setAttribute('aria-pressed','false');
-   b.onclick=()=>{if(selection===r)return;selection=r;restoreConditions();for(const a of matches.children)a.setAttribute('aria-pressed',String(a===b));contextChanged()};
+   b.onclick=()=>{if(selection===r)return;mode="instant";selection=r;restoreConditions();for(const a of matches.children)a.setAttribute('aria-pressed',String(a===b));contextChanged()};
    matches.append(b);
  }
  contextChanged();
