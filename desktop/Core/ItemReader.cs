@@ -47,20 +47,19 @@ public sealed partial class Catalog {
         string packed=Regex.Replace(sockets,@"[ \t-]+","");
         int? holes=M(packed,@"^[Ss]{1,6}$").Success?packed.Length:M(sockets,@"^[A-Za-z](?:[ -]+[A-Za-z]){0,5}$").Success ? Regex.Matches(sockets,@"[A-Za-z]").Count:Num(sockets);
         int qty=Num(M(s,@"^(?:중첩[ \t]*(?:개수|크기|수량|갯수)|stack[ \t]*size)[ \t]*[:：]?[ \t]*([\d,]+)[ \t]*/").Groups[1].Value)??1;
-        if(!multi) {
-            for(int i=0;i<3;i++) {
-                var m=M(raw,@"\s+(?:(?:i(?:lvl)?|아이템\s*레벨)\s*(\d{1,3})|(\d{1,3})\s*(렙|레벨|홈|소켓|%))$");
-                if(!m.Success)break;
-                int? n=Num(m.Groups[1].Value)??Num(m.Groups[2].Value);
-                switch(m.Groups[3].Value){case "홈":case "소켓":holes=n;break;case "%": quality=n;break;default:level=n;break;}
-                raw=raw[..m.Index].Trim();
-            }
-            var stack=M(raw,@"^(.+?)\s*(?:×|x)?\s*(\d{1,5})\s*개?$");
+        if(multi) {
+            if(sockets!=""&&holes==null)holes=-1;
+            if(Get(s,@"아이템\s*레벨|item\s*level|ilvl")!=""&&level==null)level=-1;
+            if(Get(s,@"품질|퀄리티|quality")!=""&&quality==null)quality=-1;
+        }
+        if(!multi&&Exact(raw).Length==0) {
+            (raw,level,holes,quality)=SplitConditions(raw);
+            var stack=M(raw,@"^(.+?)\s*(?:×|x)?\s*(-?\d{1,8})\s*개?$");
             bool rev=false;
-            if(!stack.Success){stack=M(raw,@"^(\d{1,5})\s*(?:개|x|×)?\s*(.+)$");rev=true;}
+            if(!stack.Success){stack=M(raw,@"^(-?\d{1,8})\s*(?:개|x|×)?\s*(.+)$");rev=true;}
             if(stack.Success) {
                 var n=stack.Groups[rev?2:1].Value;
-                if(Exact(n).Any(p=>p.Kind=="currency")){qty=Num(stack.Groups[rev?1:2].Value)??1;raw=n;}
+                if(Exact(n).Any(p=>p.Kind=="currency")){qty=Num(stack.Groups[rev?1:2].Value)??-1;raw=n;}
             }
         }
         var info=new ItemInfo(level,holes,quality,qty,special,M(s,@"^(?:타락|corrupted)[ \t]*$").Success,
@@ -68,7 +67,7 @@ public sealed partial class Catalog {
         string key=Key(raw);
         string gem=M(s,@"^(?:레벨|level)[ \t]*[:：][ \t]*(\d{1,2})(?!\d)").Groups[1].Value;
         if(gem!=""&&(key.StartsWith("미가공")||key.StartsWith("uncut")))key+=key.StartsWith("uncut")?"level"+gem:gem+"레벨";
-        info=info with {GemLevel=Num(gem)};
+        if(Exact(key).Any(p=>p.Kind=="gem"))info=info with {GemLevel=Num(gem)};
         var hits=Exact(key);
         string b=Fold(headers.ElementAtOrDefault(1));
         if(special) {
@@ -78,6 +77,13 @@ public sealed partial class Catalog {
         } else if(normal)hits=hits.Where(p=>p.Kind=="base").ToArray();
         else if(unique||multi&&hits.Any(p=>p.Kind=="unique")){
             hits=Variants(hits.Where(p=>p.Kind=="unique"&&(b.Length==0||Fold(p.Base)==b||Fold(p.BaseKR)==b)),info.Corrupt);
+        }
+        var issue=InputError(info,hits.Length==1?hits[0]:null);
+        if(issue!="")return new([],info,false,key,issue);
+        if(hits.Length==0&&key.StartsWith("slivertonge",StringComparison.Ordinal)){
+            var likely=Exact("slivertongue"+key["slivertonge".Length..])
+                .Where(x=>x.Kind=="unique"&&(!multi||b==""||b==Fold(x.Base)||b==Fold(x.BaseKR))).ToArray();
+            if(likely.Length>0)return new(likely,info with{NameEstimated=true},false,key,"아이템 인식 불확실 · 이름과 베이스를 선택하세요.");
         }
         if(info.Unidentified)info=info with {UnknownTier=Num(M(s,@"(?:미확인|unidentified)[^\n0-9]{0,12}([1-5])").Groups[1].Value)};
         if(hits.Length==1 && special && !info.Unidentified)info=info with{Mods=ReadStats(hits[0],lines)};
@@ -89,7 +95,7 @@ public sealed partial class Catalog {
         var clean=lines.Where(a=>a.Score>=0.56&&Fold(a.Text).Length>=2).ToArray();
         var candidates=new List<(Product[] items,ReadLine name,double weight,ItemInfo info,string msg)>();
         foreach(var r in clean){
-            var p=Parse(r.Text,false);bool estimated=false;
+            var p=Parse(r.Text,false);bool estimated=p.Info.NameEstimated;
             bool gemHeader=clean.Any(a=>a.Y>r.Y+.45*r.H&&a.Y<r.Y+2.8*r.H&&
                Math.Abs(a.X-r.X)<Math.Max(44,r.W*.29)&&Fold(a.Text) is "support" or "spell" or "attack" or "warcry" or "persistent" or "보조" or "주문" or "공격" or "함성");
             if(p.Rows.Length==0&&gemHeader&&r.Score>=.70){
@@ -159,6 +165,8 @@ public sealed partial class Catalog {
         var sorted=candidates.OrderByDescending(x=>x.weight).ToArray();
         if(sorted.Length==0)return new([],new(),false,"","툴팁을 띄우고 다시 눌러 주세요");
         var winner=sorted[0];
+        if(winner.name.Score<.72f||winner.info.NameEstimated||winner.info.Invalid)
+            return new(winner.items,winner.info with{NameEstimated=true},false,Key(winner.name.Text),"아이템 인식 불확실 · 이름과 조건을 확인하세요.");
         if(sorted.Skip(1).Any(a=>winner.weight-a.weight<12&&winner.items[0]!=a.items[0]&&Math.Abs(a.name.Center-winner.name.Center)>50))
             return new(sorted.Take(3).SelectMany(a=>a.items).Distinct().ToArray(),new(),false,"","여러 아이템이 보여요");
         return new(winner.items,winner.info,winner.items.Length==1&&winner.msg=="",Key(winner.name.Text),winner.msg);

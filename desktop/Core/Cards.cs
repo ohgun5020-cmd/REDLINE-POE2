@@ -8,6 +8,8 @@ public static class Cards {
         new("REDLINE  /  POE 2   1.0",heading,sub,0,"사용 안내","단축키로 열기",details,"게임은 전체 창 모드로 실행하세요.","PC방에서 프로그램 실행이 허용될 때만 사용하세요.",key);
     public static Card Missing(Selection hit) {
         string why=hit.Message.Length>0?hit.Message:"정확한 아이템을 찾지 못했어요";
+        if(Catalog.InputError(hit.Info) is {Length:>0} issue||why.StartsWith("이 품목")||why.StartsWith("화폐에는"))
+            return new("입력 확인","검색 조건 확인","기존 매물은 초기화했어요.",0,"등급 보류","잘못된 조건",why,"입력한 조건을 고쳐 주세요.","거래소에 조회하지 않았어요.");
         string candidates=string.Join("   /   ",hit.Rows.Take(3).Select(x=>x.BaseKR==""?x.Kr:x.BaseKR+(x.Corrupt?" (타락)":"")));
         return new("아이템 시세",hit.Rows.Length>0?hit.Rows[0].Kr:"이름 확인 필요",why,0,"판정 보류",
             hit.Rows.Length>0?"후보를 확인하세요":"다시 읽기",
@@ -17,7 +19,7 @@ public static class Cards {
     public static Card Build(Catalog catalog,Product p,ItemInfo info,Quote? quote,bool pending=false,bool fromScreen=false) {
         string prefix=fromScreen?"화면 인식  /  ":"";
         string sub=p.Kind=="unique"?p.BaseKR+(p.Corrupt?"  ·  타락":"")+"   /   "+p.En:p.En;
-        if(info.Invalid)return new("입력 확인",p.Kr,sub,0,"판정 보류","조건을 확인하세요","레벨 1~100, 홈 0~6, 품질 0~40%, 수량 1~99,999 범위로 입력하세요.","모르는 조건은 비워 두세요.","아이템 레벨과 착용 요구 레벨은 달라요.");
+        if(Catalog.InputError(info,p) is {Length:>0} error)return new("입력 확인",p.Kr,sub,0,"판정 보류","조건을 확인하세요",error,"모르는 조건은 비워 두세요.","아이템 레벨과 착용 요구 레벨은 달라요.");
         if(p.Kind=="base") {
             var w=catalog.Evaluate(p,info);
             string conditions=info.Summary.Length>0?info.Summary:"아이템 레벨·홈·품질 미확인";

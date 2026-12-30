@@ -47,7 +47,7 @@ public sealed record TradeSpec {
         return id!=null&&Regex.IsMatch(id,@"\A[A-Za-z0-9_-]{1,4096}\z")?address+"/"+id:address;
     }
     public static TradeSpec? Make(Catalog book,Product p,ItemInfo info,Scope mode) {
-        if(p.Kind is not ("base" or "unique" or "gem")||!book.Items.Contains(p)||p.Unlisted||info.Invalid)return null;
+        if(p.Kind is not ("base" or "unique" or "gem")||!book.Items.Contains(p)||p.Unlisted||Catalog.InputError(info,p)!="")return null;
         if(p.Kind=="base"&&info.Rarity is "unique" or "고유")return null;
         string rarity=p.Kind=="gem"?"gem":p.Kind=="unique"?"unique":info.Rarity switch{
             "magic" or "마법"=>"magic","rare" or "희귀"=>"rare",_=>info.Special?"unknown":"normal"};

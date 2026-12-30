@@ -52,7 +52,7 @@ public sealed partial class Catalog {
         ["제왕"]="regalorb",["리갈"]="regalorb",["신성"]="divineorb",["디바인"]="divineorb",["카오스"]="chaosorb",["소멸"]="orbofannulment",
         ["바알"]="vaalorb",["연금"]="orbofalchemy",["진화"]="orboftransmutation",["div"]="divineorb",["ex"]="exaltedorb",
         ["exa"]="exaltedorb",["exalted"]="exaltedorb",["divine"]="divineorb",["chaos"]="chaosorb",["regal"]="regalorb",
-        ["슬리버텅활"]="slivertongue",["실버텅"]="slivertongue"
+        ["aug"]="orbofaugmentation",["transmute"]="orboftransmutation",["슬리버텅활"]="slivertongue",["실버텅"]="slivertongue"
     };
     public static string Fold(string? raw) {
         if(string.IsNullOrWhiteSpace(raw))return "";
@@ -73,6 +73,10 @@ public sealed partial class Catalog {
             var n=keys[p]=[Fold(p.Kr),Fold(p.En)];
             foreach(var k in n)Add(names,k,p);
             if(p.Kind=="unique") {
+                if(!p.Corrupt){
+                    Add(names,n[0]+Fold(p.Base),p);
+                    Add(names,n[1]+Fold(p.BaseKR),p);
+                }
                 Add(names,n[0]+Fold(p.BaseKR)+(p.Corrupt?"타락":""),p);
                 Add(names,n[1]+Fold(p.Base)+(p.Corrupt?"corrupted":""),p);
             }
@@ -83,7 +87,7 @@ public sealed partial class Catalog {
         }
     }
     public Product[] Exact(string text) => names.TryGetValue(Key(text),out var a)?a.ToArray():[];
-    public Product? Currency(string text)=>Exact(text).FirstOrDefault(p=>p.Kind=="currency"&&p.Cat=="Currency");
+    public Product? Currency(string text)=>Exact(Fold(text)=="확장"?"Orb of Augmentation":text).FirstOrDefault(p=>p.Kind=="currency"&&p.Cat=="Currency");
     public Product[] Search(string raw,int limit=24) {
         var q=Key(raw);if(q.Length==0)return [];
         if(names.TryGetValue(q,out var list))return list.ToArray();
@@ -91,7 +95,7 @@ public sealed partial class Catalog {
             .Where(t=>t.weight>0).OrderByDescending(t=>t.weight).ThenBy(t=>t.p.Kr.Length).Take(limit).Select(t=>t.p).ToArray();
     }
     public WhiteResult Evaluate(Product p,ItemInfo info) {
-        if(p.Kind!="base"||info.Blocked||info.Invalid)return new(null,null,"",true);
+        if(p.Kind!="base"||info.Blocked||InputError(info,p)!="")return new(null,null,"",true);
         var rules=(p.Rules??[]).Select(i=>Db.Rules[i]).ToArray();
         var match=rules.FirstOrDefault(r=>info.Level.GetValueOrDefault()>=r.Level && info.Sockets.GetValueOrDefault()>=r.Sockets && info.Quality.GetValueOrDefault()>=r.Quality);
         var target=rules.FirstOrDefault(r=>(info.Level==null||info.Level>=r.Level)&&(info.Sockets==null||info.Sockets>=r.Sockets)&&(info.Quality==null||info.Quality>=r.Quality));

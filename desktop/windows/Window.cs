@@ -143,7 +143,7 @@ internal sealed partial class MainWindow:Form {
         Push(p,"3홈 전쟁광 활",278,113,126,35,()=>FillExample("전쟁광 활 82렙 3홈"));
         itemStatus=Caption(p,"한글·영어로 검색하거나 Ctrl + V로 붙여넣으세요.",0,154,404,34,13,false,soft);
         Choices(p,itemList,0,190,404,158);
-        itemList.SelectedIndexChanged+=(_,_)=>{if(!changing&&itemList.SelectedItem is Product sel)ChooseProduct(sel,lastHit.Info,screenSource,false);};
+        itemList.SelectedIndexChanged+=(_,_)=>{if(!changing&&itemList.SelectedItem is Product sel)ChooseProduct(sel,lastHit.Info with{NameEstimated=false},screenSource,false);};
         string[] labels=["수량","아이템 레벨","홈 수","품질 %"];TextBox[] boxes=[count,level,sockets,quality];
         for(int i=0;i<4;i++){
             Caption(p,labels[i],i*103,354,98,25,13,true,soft);Box(p,boxes[i],i==0?"1":"미확인",i*103,383,95,31,i==0?5:3);

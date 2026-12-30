@@ -57,6 +57,7 @@ internal sealed partial class MainWindow {
     async void ChooseProduct(Product selected,ItemInfo info,bool ocr,bool floating) {
         if(closed)return;
         Cancel(ref priceWork);ResetListings();
+        if(product!=selected||details!=info){compareKey=compareName="";ClearPrices();}
         product=selected;details=info;screenSource=ocr;quote=market.Local(selected);
         itemStatus.Text=selected.Label+(info.Corrupt&&!selected.Corrupt?"  ·  타락":"");UpdateInputs();
         var spec=tradeOn.Checked?TradeSpec.Make(book,selected,info,scope):null;

@@ -69,7 +69,7 @@ foreach(var (p,threshold) in catalog.Db.Bases.Where(p=>p.Rules!.Contains(37)||p.
     Is(catalog.Evaluate(p,new(threshold-1,0,0)).Matched==null,"below "+p.Kr);
 }
 foreach(var p in catalog.Db.Bases){
-    var w=catalog.Evaluate(p,new(82,3,25));
+    var w=catalog.Evaluate(p,new(82,Catalog.InputError(new(82,3,25),p)==""?3:0,25));
     Is(!w.Blocked&&w.Missing=="",p.En+" white");
     Is(catalog.Evaluate(p,new(82,3,25,Corrupt:true)).Matched==null,p.En+" corrupt");
 }
@@ -144,6 +144,6 @@ if(args.Contains("render")){
 
 if(args.Contains("trade"))await LiveTrade.Check(catalog,market,args);
 
-if(args.Contains("unit")){await TradeTests.Run(catalog);PriceTests.Run(catalog,cv,args.Contains("render"));}
+if(args.Contains("unit")){SearchTests.Run(catalog);await TradeTests.Run(catalog);PriceTests.Run(catalog,cv,args.Contains("render"));}
 
 if(args.Contains("pipe"))await Pipeline.Run(catalog,market,args.Contains("webquote"),args.Contains("bench"));
