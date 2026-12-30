@@ -29,3 +29,9 @@ artifacts/
 dist/
 coverage/
 test-results/
+
+**/.cache/
+**/models/
+__pycache__/
+*.pyc
+*.userprefs
