@@ -5,9 +5,13 @@ public sealed record TradeView(TradeSpec Spec,Card Card,PricedPage? Listings=nul
     public bool Current=>Listings?.Page.IsCurrent(DateTimeOffset.UtcNow)==true;
 }
 
+public interface IPriceLookup {
+    Task<TradeView> Read(TradeSpec spec,ItemInfo info,bool updateRates,CancellationToken token);
+}
+
 // One lookup per item or chosen scope. Rates and search are independent so a slow
 // exchange quote cannot postpone the initial request to the trade service.
-public sealed class PriceCheck(Catalog catalog,TradeClient trade,Market market) {
+public sealed class PriceCheck(Catalog catalog,TradeClient trade,Market market):IPriceLookup {
     public async Task<TradeView> Read(TradeSpec spec,ItemInfo info,bool updateRates,CancellationToken token) {
         token.ThrowIfCancellationRequested();
         Quote? fallback=spec.Unique&&spec.Corrupt==spec.Item.Corrupt&&!spec.Mirrored?market.Local(spec.Item):null;

@@ -96,8 +96,8 @@ internal sealed partial class MainWindow:Form {
         for(int j=0;j<tabs.Count;j++){panels[j].Visible=j==i;Style(tabs[j],j==i);}
         currentPanel=i;if(i==1){SetComparisonItem();UpdateRates();}if(i==2&&guide.Current!=null)ShowGuideInMain();if(i==4)RefreshListings();
     }
-    public MainWindow(Rectangle? workArea=null,int? initialDpi=null) {
-        market=new(book);autoPrice=new(book,trade,market);
+    public MainWindow(Rectangle? workArea=null,int? initialDpi=null,IPriceLookup? lookup=null) {
+        market=new(book);autoPrice=lookup??new PriceCheck(book,trade,market);
         var screen=workArea??Screen.PrimaryScreen?.WorkingArea??new Rectangle(0,0,1280,720);
         // WinForms PerMonitorV2 supplies physical pixels. Allow larger text at
         // high DPI, but leave room for the non-client frame and the taskbar.

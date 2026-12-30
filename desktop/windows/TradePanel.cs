@@ -2,7 +2,7 @@ namespace Redline;
 
 internal sealed partial class MainWindow {
     readonly TradeClient trade=new();
-    readonly PriceCheck autoPrice;
+    readonly IPriceLookup autoPrice;
     readonly CheckBox tradeOn=new();
     readonly PictureSurface listDisplay=new();
     readonly List<(Button instant,Button all,Label status)> scopes=[];

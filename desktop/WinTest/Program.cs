@@ -23,6 +23,31 @@ internal sealed partial class MainWindow {
         foreach(var (a,b) in tabs.SelectMany(a=>tabs.Where(b=>b!=a).Select(b=>(a,b))))
             Check(!a.Bounds.IntersectsWith(b.Bounds),"Overlapping tabs");
     }
+    sealed class DelayedLookup : IPriceLookup {
+        public readonly List<(TradeSpec Spec,CancellationToken Token,TaskCompletionSource<TradeView> Job)> Pending=[];
+        public Task<TradeView> Read(TradeSpec spec,ItemInfo info,bool updateRates,CancellationToken token){
+            // Deliberately ignore cancellation to exercise the UI's stale-response guard.
+            var job=new TaskCompletionSource<TradeView>();
+            Pending.Add((spec,token,job));
+            return job.Task;
+        }
+    }
+    void ReversedResponses(DelayedLookup service){
+        shortcutsOn.Checked=false;online.Checked=false;tradeOn.Checked=true;
+        foreach(string name in new[]{"전쟁광 활 82렙 3홈","슬리버텅 맹신자 활","슬리버텅 룬벼림 맹신자 활"})
+            FillExample(name);
+        var q=service.Pending;
+        Check(q.Count==3 && q[0].Token.IsCancellationRequested&&q[1].Token.IsCancellationRequested,"older tasks cancelled");
+        var expected=new TradeView(q[2].Spec,Cards.Help("C","fixture","current"));
+        q[2].Job.SetResult(expected);
+        Application.DoEvents();
+        Check(live==expected && !waiting,"latest result accepted");
+        q[0].Job.SetResult(new(q[0].Spec,Cards.Help("A","fixture","stale")));
+        q[1].Job.SetException(new HttpRequestException("late B"));
+        Application.DoEvents();
+        Check(live==expected && product?.Base=="Runeforged Zealot Bow","A or B replaced C");
+        Console.WriteLine("WinForms C response, A late success, B late failure OK");
+    }
     void Simulate() {
         // No foreground game, network request, hooks, clipboard or synthetic key presses.
         shortcutsOn.Checked=false; online.Checked=false; tradeOn.Checked=false;
@@ -82,10 +107,12 @@ internal sealed partial class MainWindow {
             foreach(var (w,h) in new[]{(1280,720),(1366,768),(1920,1080),(2560,1440)})
             foreach(int scale in new[]{100,125,150,175,200}) {
                 int area=h-(int)Math.Ceiling(44*scale/100.0);
-                using var window=new MainWindow(new(0,0,w,area),96*scale/100);
+                var lookup=new DelayedLookup();
+                using var window=new MainWindow(new(0,0,w,area),96*scale/100,lookup);
                 try {
                     window.LayoutCheck(w,area,scale);
                     if(w==1366 && scale==100)window.Simulate();
+                    if(w==1920 && scale==125)window.ReversedResponses(lookup);
                 } finally {window.Shutdown();}
             }
             Console.WriteLine("WinForms 20 simulated display settings and offline UI changes OK");
