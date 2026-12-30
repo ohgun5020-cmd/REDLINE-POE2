@@ -5,43 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
-<title>REDLINE · POE 2 PC방 수첩</title>
+<title>REDLINE · POE 2 시세와 캠페인 길잡이</title>
 <style>
 @@STYLE@@
 </style>
 </head>
 <body>
 <header><div class="shell top">
-  <div class="brand"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#f16656" d="M20 0 38 12 20 44 2 12ZM12 14l8 17 8-17-8-6Z" fill-rule="evenodd"/><path fill="#ffcf84" d="m20 13 4 3-4 9-4-9Z"/></svg><span>REDLINE</span><small>POE 2 · 1.0</small></div>
+  <div class="brand"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#f16656" d="M20 0 38 12 20 44 2 12ZM12 14l8 17 8-17-8-6Z" fill-rule="evenodd"/><path fill="#ffcf84" d="m20 13 4 3-4 9-4-9Z"/></svg><span>REDLINE</span><small>POE 2</small></div>
+<nav aria-label="수첩 메뉴" id="nav">
+  <button data-view="market" aria-pressed="true">아이템 시세</button>
+  <button data-view="guide" aria-pressed="false">캠페인 길잡이</button>
+  <button data-view="setup" aria-pressed="false">사용법</button>
+</nav>
   <a href="https://poe2.kakaogames.com/trade2/search/poe2/Conquerors%20of%20Wraeclast" target="_blank" rel="noopener noreferrer" class="action">카카오 거래소 ↗</a>
 </div></header>
 <main class="shell">
-<nav aria-label="수첩 메뉴" id="nav">
-  <button data-view="market" aria-pressed="true">시세와 흰템</button>
-  <button data-view="guide" aria-pressed="false">캠페인 길잡이</button>
-  <button data-view="setup" aria-pressed="false">PC방 설정</button>
-</nav>
+
 <noscript>이 수첩은 브라우저에서 자바스크립트가 실행될 때 동작합니다.</noscript>
 <section id="market">
-  <div class="section-title"><div><p class="eyebrow">레이클라스트의 정복자들 · 일반</p><h1>이 아이템, 어디에 쓸까?</h1></div>
-    <div class="stamp">저장된 참고가 <time id="asof"></time><br><a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency" target="_blank" rel="noopener noreferrer">poe.ninja 최신 시세 ↗</a></div>
+  <div class="section-title"><div><p class="eyebrow">레이클라스트의 정복자들　/　일반 리그</p><h1>시세와 제작 가치</h1></div>
+    <div class="stamp">내장 참고가　<time id="asof"></time><br><a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency" target="_blank" rel="noopener noreferrer">poe.ninja 최신 시세 ↗</a></div>
   </div>
   <div class="split">
     <div class="left">
-      <div class="block">
-        <label for="item">아이템 이름 또는 게임에서 복사한 설명</label>
-        <div class="prompt"><textarea id="item" maxlength="12000" spellcheck="false" autocomplete="off" rows="3" placeholder="제왕 12개, 슬리버텅, 전쟁광 활 82렙 3홈"></textarea>
+      <div class="block finder">
+        <div class="line"><label for="item">아이템 검색</label><span>한국어 · English</span></div>
+        <div class="prompt"><textarea id="item" maxlength="12000" spellcheck="false" autocomplete="off" rows="2" placeholder="아이템 이름이나 복사한 설명을 붙여넣으세요"></textarea>
           <button id="clear" class="clear" aria-label="입력 내용 지우기">×</button></div>
-        <div class="hint"><kbd>Ctrl+C</kbd>로 게임에서 복사하고 이 칸에 <kbd>Ctrl+V</kbd></div>
-        <div class="pills" id="examples"><button>제왕 12개</button><button>엑잘</button><button>슬리버텅</button><button>전쟁광 활 82렙 3홈</button></div>
+        <div class="hint">게임에서 복사한 설명을 <kbd>Ctrl+V</kbd> 또는 <kbd>⌘V</kbd>로 붙여넣으세요.</div>
+        <div class="pills" id="examples"><button data-query="전쟁광 활 82렙 3홈">3홈 전쟁광 활</button><button>슬리버텅</button><button>제왕 12개</button><button>엑잘</button></div>
         <div id="matches" aria-label="아이템 후보"></div>
       </div>
-      <div class="block small">
-        <div class="line title"><h2>캠페인 등급</h2><span>엑잘 환산</span></div>
+      <div class="block small legend">
+        <div class="line title"><h2>가격 등급</h2><span>엑잘 환산</span></div>
         <div class="line"><b class="great">★ 그레이트</b><span>10 이상</span><strong>거래소용</strong></div>
         <div class="line"><b class="good">◆ 굿</b><span>1 이상 10 미만</span><strong>창고용</strong></div>
         <div class="line"><b class="normal">○ 노멀</b><span>1 미만</span><strong>상점판매용</strong></div>
-        <p class="hint">화폐는 모두 화폐거래용이에요. 고유템과 제작용 흰템은 옵션과 조건을 먼저 확인하세요.</p>
+        <p class="hint">화폐는 모두 화폐거래용이에요. 1엑잘 미만의 고유 장비는 판매 전에 옵션을 확인하세요. 흰템의 제작 등급은 별도로 표시해요.</p>
+      </div>
+      <div class="block small rates">
+        <div class="line title"><h2>환율</h2><span id="rateSource"></span></div>
+        <div class="rateRow"><span>1 신성</span><b id="divineRate"></b></div>
+        <div class="rateRow"><span>1 카오스</span><b id="chaosRate"></b></div>
+        <details id="ratesPanel"><summary>다른 환율 적용하기</summary>
+          <p><a id="rateDownload" target="_blank" rel="noreferrer noopener">poe.ninja 환율 자료 열기 ↗</a></p>
+          <p>위 링크를 JSON 파일로 저장한 뒤 선택하세요. 이 창에서만 화폐 환산에 적용돼요. 리그와 시세 시점은 직접 확인하세요.</p>
+          <label class="file">환율 JSON 선택<input id="rateFile" type="file" accept=".json,application/json"></label>
+          <button id="resetRates" type="button" hidden>내장 환율로 복원</button>
+          <p id="rateFeedback" role="status"></p>
+        </details>
       </div>
     </div>
     <div class="right">
@@ -58,52 +71,61 @@
         </div>
         <div class="hint" id="limitations"></div>
       </article>
-      <div class="block small">
-        <div class="line title"><h2>장비 최저가 비교</h2><span>거래소에서 확인</span></div>
-        <p><b class="good">즉시 구매만</b><br>판매자에게 연락하지 않고 상인에게서 살 수 있는 매물만 비교해요.</p>
-        <p><b class="gold">즉시 구매 + 직접 거래</b><br>귓속말을 보내 판매자와 만나야 하는 매물도 포함해요. 유난히 싼 매물은 두 번째 가격과 비교하세요.</p>
-        <a href="https://poe2.kakaogames.com/trade2/search/poe2/Conquerors%20of%20Wraeclast" target="_blank" rel="noopener noreferrer" class="link">카카오 거래소에서 매물 확인 ↗</a>
-        <details id="calculator">
-          <summary>입력한 매물의 최저가 계산</summary>
-          <p>같은 옵션·홈 수·레벨의 매물을 한 줄에 하나씩 적으세요. 저장된 환율로 계산해요.</p>
-          <div class="priceinputs"><label>즉시 구매 매물<textarea id="buylist" placeholder="30신성&#10;29신성" maxlength="4000" autocomplete="off" rows="3"></textarea></label>
-          <label>직접 거래 매물<textarea id="directlist" placeholder="2엑잘&#10;1엑잘" maxlength="4000" autocomplete="off" rows="3"></textarea></label></div>
-          <div aria-live="polite"><div class="line"><b>즉시 구매만</b><strong class="good" id="buymin">—</strong></div>
-          <div class="line"><b>즉시 구매 + 직접 거래</b><strong class="gold" id="bothmin">—</strong></div>
-          <p class="hint" id="compareNote"></p></div>
-          <button type="button" id="clearoffers">가격 비우기</button>
-        </details>
-      </div>
+      <article class="block small" id="calculator">
+        <div class="line title"><h2>매물 가격 비교</h2><span>직접 입력 · 엑잘 환산</span></div>
+        <p class="hint" id="noComparison">장비를 선택하면 가격을 비교할 수 있어요.</p>
+        <div id="comparison" hidden>
+          <div class="switch" aria-label="거래 방식" role="group">
+            <button id="instant" type="button" aria-pressed="true">즉시 구매만</button>
+            <button id="both" type="button" aria-pressed="false">직접 거래 포함</button>
+          </div>
+          <a id="trade" target="_blank" rel="noopener noreferrer" class="trade">카카오 거래소에서 검색 ↗</a>
+          <p class="hint" id="tradeNotice"></p>
+          <div class="priceinputs">
+            <label>즉시 구매 매물<textarea id="buylist" placeholder="15엑잘&#10;10엑잘&#10;12엑잘" maxlength="4000" autocomplete="off" spellcheck="false" rows="3"></textarea></label>
+            <label>직접 거래 매물<textarea id="directlist" placeholder="1엑잘&#10;8카오스" maxlength="4000" autocomplete="off" spellcheck="false" rows="3"></textarea></label>
+          </div>
+          <div class="line controls"><span id="comparisonSource"></span><button type="button" id="clearoffers">가격 비우기</button></div>
+          <div aria-live="polite" id="report" hidden>
+            <div id="decision"></div>
+            <div class="samples">
+              <div class="sample" id="buySample"><b>즉시 구매만</b><div id="buyRows"></div></div>
+              <div class="sample" id="bothSample"><b>직접 거래 포함</b><div id="bothRows"></div></div>
+            </div>
+            <p class="hint" id="compareNote"></p>
+          </div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
 <section id="guide" hidden>
-  <div class="section-title"><div><p class="eyebrow">1~6장 · 127곳 · 250단계</p><h1>지금 어디로 가야 할까?</h1></div></div>
+  <div class="section-title"><div><p class="eyebrow">1~6장　/　127개 지역　/　250단계</p><h1>캠페인 길잡이</h1></div></div>
   <div class="searchrow"><input type="search" id="area" maxlength="120" aria-label="지역이나 퀘스트 검색" spellcheck="false" autocomplete="off" placeholder="발굴터, 들어가기, The Excavation">
   <select id="act" aria-label="막 선택"><option value="">모든 장</option><option value="1">1장</option><option value="2">2장</option><option value="3">3장</option><option value="4">4장</option><option value="5">5장</option><option value="6">6장</option></select></div>
-  <div class="pills" id="location"><button>발굴터</button><button>킹스마치</button><button>룬 탐구자</button><button>화산 땅굴</button></div>
+  <div class="pills" id="location"><button data-all>모든 단계</button><button>발굴터</button><button>킹스마치</button><button>룬 탐구자</button><button>화산 땅굴</button></div>
   <div class="split quest">
     <div class="block" id="guideList"><div class="line title"><h2>지역과 목표</h2><span id="found"></span></div><div id="results"></div></div>
     <article id="page" aria-live="polite" class="block"></article>
   </div>
 </section>
 <section id="setup" hidden>
-  <div class="section-title"><div><p class="eyebrow">WINDOWS · PC방</p><h1>게임 시작 전 확인할 것</h1></div></div>
+  <div class="section-title"><div><p class="eyebrow">WINDOWS · macOS · PC방</p><h1>REDLINE 사용법</h1></div></div>
   <article class="block">
-    <h2>01　계정 필터</h2>
-    <p>사용하던 카카오 계정과 같은 게임 프로필로 접속하세요. 설정의 게임 또는 게임플레이에서 아이템 필터 목록을 열고 본인의 아이템 필터를 선택해 적용하세요. 목록에 없으면 계정과 필터 이름을 확인한 뒤 새로고침하세요.</p>
-    <h2>02　윈도우 앱과 수첩</h2>
-    <p>외부 프로그램을 허용한 PC에서는 ZIP 전체를 풀고 <strong>REDLINE.exe</strong>를 실행하세요. 게임을 전체 창 모드로 두고 <kbd>Ctrl+D</kbd>로 시세를, <kbd>Tab</kbd>으로 길잡이를 열 수 있어요. 앱의 설정에서 게임 언어를 선택하세요.</p>
-    <p>이 HTML 수첩은 웹 브라우저 안에서 직접 검색할 때 사용하세요. 게임 안의 단축키나 자동 갱신은 윈도우 앱에서 지원해요.</p>
-    <p>윈도우 게임에서 아이템 위에 마우스를 올려 <kbd>Ctrl+C</kbd>를 누르세요. <kbd>Alt+Tab</kbd>으로 수첩으로 돌아와 ‘시세와 흰템’ 입력 칸에 <kbd>Ctrl+V</kbd>로 붙여넣으세요. 복사가 안 되면 이름을 입력해도 됩니다.</p>
-    <p>이 파일의 화폐와 고유템 가격은 저장된 참고가예요. 희귀·마법 장비는 거래소에서 베이스와 주요 옵션을 맞춰 보세요. 흰템은 제작용 보관 조건만 판정합니다.</p>
+    <h2>01　아이템 확인</h2>
+    <p>최신 Chrome, Edge 또는 Safari에서 이 파일을 여세요. 게임에서 <kbd>Ctrl+C</kbd>로 아이템 설명을 복사하고 검색창에 <kbd>Ctrl+V</kbd> 또는 <kbd>⌘V</kbd>로 붙여넣으세요. 이름을 직접 입력해도 돼요.</p>
+    <p>게임에서 복사할 수 없으면 아이템 이름과 조건을 함께 입력하세요. 예시 버튼 ‘3홈 전쟁광 활’은 82레벨을 포함해요. 직접 입력할 때는 명시한 조건만 사용해요.</p>
+    <h2>02　매물 가격</h2>
+    <p>즉시 구매 매물은 판매자를 만나지 않고 살 수 있어요. ‘직접 거래 포함’은 판매자를 만나 거래하는 매물도 함께 비교해요. 거래소에서 같은 베이스와 옵션을 확인하고 한 줄에 가격 하나씩 입력하세요. 직접 거래 칸에는 즉시 구매와 중복되는 매물을 빼 주세요.</p>
+    <p>최저가와 두 번째 가격이 3배 이상 벌어지거나, 유효 매물이 3건 미만이거나, 환율이나 입력값을 확인할 수 없으면 등급을 보류해요. 가격 차이만으로 매물의 진위를 판단할 수 없어요. 참고 중앙값은 전체 거래소의 시세가 아닌 입력한 유효 표본 기준이에요.</p>
+    <p>가격과 퀘스트는 파일에 저장되어 있어요. 카카오 거래소와 poe.ninja를 열려면 인터넷이 필요해요. 이 웹 버전은 게임 화면 인식, 게임 단축키와 거래소 매물 자동 수집을 지원하지 않아요.</p>
     <h2>03　퀘스트</h2>
     <p>게임에서 <kbd>Tab</kbd>으로 지도 오른쪽의 지역과 목표를 확인한 뒤 ‘캠페인 길잡이’에서 한글이나 영문으로 찾으세요. 같은 지역에서도 지금 화면의 목표와 일치하는 단계를 고르세요.</p>
     <h2>04　떠날 때</h2>
     <p>게임과 카카오에서 로그아웃하고, 사용한 브라우저와 수첩을 닫으세요. 내려받은 파일과 아이템 설명이 담긴 클립보드도 정리하세요. PC방에서 제한한 실행 권한이나 보안 설정은 그대로 두세요.</p>
   </article>
 </section>
-<footer>개인용 비공식 도구 · 입력 내용은 이 창에서만 처리해요. 게임 화면과 클립보드를 자동으로 읽지 않아요.
+<footer>REDLINE Web 1.2.0 · 비공식 도구 · 입력 내용은 이 창에서만 처리해요. 게임 화면과 클립보드를 자동으로 읽지 않아요.
 <details><summary>데이터와 출처</summary>
 <p>시세는 poe.ninja 정복자 일반 리그 기준이에요. 제작 조건은 REDLINE 필터를 참고했어요. 드롭된 지역을 알 수 없어 소지품의 아이템 조건만 적용해요. 안내는 게임의 1.0 캠페인 기준이며 현재 퀘스트 표시를 우선하세요.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://poe2.kakaogames.com/news/1466">카카오게임즈</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/kr/Act_4">PoE2DB</a> · <a target="_blank" rel="noopener noreferrer" href="https://aelegionbuilds.com/tools/route/act-4/">AE Legion</a> · <a target="_blank" rel="noopener noreferrer" href="https://guiapoe2.com/en/guias/campana-poe2/acto-4-misiones/">GuíaPoE2</a></p>

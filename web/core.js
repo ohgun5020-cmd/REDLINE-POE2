@@ -211,3 +211,21 @@ function builder(db) {
  }
  return {lookup,evaluate,findPages,items,guides,compare};
 }
+
+// The offline edition accepts only named currencies in a user-selected poe.ninja export.
+function readCurrencyFile(snapshot,db){
+ const {core,lines,items}=snapshot??{};
+ if(core?.primary!=='divine'||!positive(core.rates?.exalted)||!Array.isArray(lines)||!Array.isArray(items))
+   throw new Error('poe.ninja 화폐 JSON 형식을 확인하세요.');
+ const allowed=new Set(db.prices.filter(v=>v.cat==='Currency').map(v=>v.en));
+ const names=new Map(items.filter(x=>x&&allowed.has(x.name)).map(x=>[x.id,x.name]));
+ const table=new Map([['Exalted Orb',1],['Divine Orb',core.rates.exalted]]);
+ for(const row of lines){
+   const name=names.get(row?.id),value=row?.primaryValue;
+   if(!name||['Exalted Orb','Divine Orb'].includes(name)||!positive(value)||!positive(value*core.rates.exalted))continue;
+   if(table.has(name))throw new Error('중복된 환율이 있어요.');
+   table.set(name,value*core.rates.exalted);
+ }
+ if(table.size<3)throw new Error('환율 자료가 부족해요.');
+ return table;
+}
