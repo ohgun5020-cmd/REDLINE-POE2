@@ -95,7 +95,17 @@ public sealed partial class Catalog {
         var clean=lines.Where(a=>a.Score>=0.56&&Fold(a.Text).Length>=2).ToArray();
         var candidates=new List<(Product[] items,ReadLine name,double weight,ItemInfo info,string msg)>();
         foreach(var r in clean){
-            var p=Parse(r.Text,false);bool estimated=p.Info.NameEstimated;
+            var p=Parse(r.Text,false);
+            // OCR can merge a title with the Korean comparison label on the same row.
+            // Only split a recognised header, never a stack, a stat, or an arbitrary slash.
+            if(p.Rows.Length==0 && r.Text.IndexOf('/') is >0 and var cut){
+                var title=Parse(r.Text[..cut].Trim(),false);
+                string suffix=Fold(r.Text[(cut+1)..]);
+                if(title.Rows.Any(t=>t.Kind=="unique") &&
+                    (suffix is "동일고유베이스" or "동일고유" || title.Rows.Any(t=>Fold(t.Kr)==suffix)))
+                    p=title;
+            }
+            bool estimated=p.Info.NameEstimated;
             bool gemHeader=clean.Any(a=>a.Y>r.Y+.45*r.H&&a.Y<r.Y+2.8*r.H&&
                Math.Abs(a.X-r.X)<Math.Max(44,r.W*.29)&&Fold(a.Text) is "support" or "spell" or "attack" or "warcry" or "persistent" or "보조" or "주문" or "공격" or "함성");
             if(p.Rows.Length==0&&gemHeader&&r.Score>=.70){
@@ -137,7 +147,11 @@ public sealed partial class Catalog {
             if(isUnique) {
                 var baseKeys=nearby.Where(a=>a.Y>r.Y&&a.Y<r.Y+4*r.H).Select(a=>OcrBase(a.Text)).ToArray();
                 var valid=rows.Where(v=>v.Kind=="unique"&&(baseKeys.Contains(Fold(v.BaseKR))||baseKeys.Contains(Fold(v.Base)))).ToArray();
-                if(valid.Length>0)rows=valid;
+                if(valid.Length>0){
+                    rows=valid;
+                    if(nearby.Any(a=>a.Y>r.Y&&a.Y<r.Y+4*r.H&&a.Score<.72f
+                         &&valid.Any(v=>OcrBase(a.Text)==Fold(v.BaseKR)||OcrBase(a.Text)==Fold(v.Base))))estimated=true;
+                }
                 rows=Variants(rows.Where(v=>v.Kind=="unique"),info.Corrupt);
                 if(rows.Length==0)return new([],info,false,"","같은 타락 조건의 시세가 없어요");
                 if(rows.Length>1)msg="베이스와 타락 여부 선택 필요";
@@ -157,7 +171,7 @@ public sealed partial class Catalog {
             double dx=Math.Max(0,Math.Abs(r.Center-cx)-r.W*0.5);
             double cost=dx*1.1+Math.Abs(r.Y-cy)*0.30;
             double score=100*r.Score-cost/(Math.Max(12,r.H)*0.19)+Math.Min(30,r.H);
-            if(isUnique)score+=msg=="고유 이름 확인 필요"||estimated?15:90;
+            if(isUnique)score+=msg=="고유 이름 확인 필요"?15:90;
             if(rows[0].Kind=="currency")score+=45;
             if(rows[0].Kind=="gem"&&gemHeader)score+=125;
             candidates.Add((rows,r,score,info,msg));

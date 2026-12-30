@@ -51,7 +51,7 @@ public sealed class TradeClient:IDisposable {
             case 200:break;
             case 401:case 403:case 407:throw Hold("거래소가 익명 조회를 허용하지 않아요",300);
             case 429:throw Hold("거래소 요청 제한",Math.Max(1,quota.Remaining(now)));
-            case 502:case 503:case 504:throw Hold("거래소가 응답하지 않아요",Math.Max(45,quota.Remaining(now)));
+            case >=500 and <600:throw Hold($"거래소 서버 오류 ({(int)res.StatusCode})",Math.Max(45,quota.Remaining(now)));
             case 400:case 422:throw Hold("거래소에서 이 조건을 처리할 수 없어요",12);
             case 404:throw Hold("리그 또는 매물 정보 확인 필요",12);
             default:throw Hold("거래소 조회 중단 ("+(int)res.StatusCode+")",60);

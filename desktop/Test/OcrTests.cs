@@ -4,9 +4,31 @@ using System.Diagnostics;
 using System.Text.Json;
 
 static class OcrTests {
+    static void Mixed(LocalOcr ocr,Catalog cat){
+        if(LocalOcr.Padding(24)!=4||LocalOcr.Padding(14)>=4||LocalOcr.Padding(42)<=4)
+            throw new Exception("adaptive padding");
+        int full=0,baseOk=0,total=0,selected=0;
+        foreach(var px in new[]{17,20,23,28,32}){
+            using var mixed=Diagnostics.Sample(false,false,"Slivertongue / 동일 고유·베이스","룬벼림 맹신자 활",px,"아이템 레벨: 82");
+            var timer=Stopwatch.StartNew();
+            var lines=ocr.Read(mixed,false,false,550,340);
+            var hit=cat.DetectItem(lines,550,340);
+            if(lines.Any(l=>l.Text.Contains("Slivertongue",StringComparison.OrdinalIgnoreCase)))full++;
+            if(lines.Any(l=>l.Text.Replace(" ","").Contains("룬벼림맹신자활")))baseOk++;
+            if(hit.Chosen!=null){
+                if(hit.Chosen.En!="Slivertongue"||hit.Chosen.Base!="Runeforged Zealot Bow")
+                    throw new Exception("Mixed tooltip silently selected another item");
+                selected++;
+            }
+            total++;
+            Console.WriteLine($"MIXED {px}px {timer.ElapsedMilliseconds}ms {hit.Chosen?.En ?? "hold"} / "+string.Join(" | ",lines.Select(l=>$"{l.Text} ({l.Score:F3})")));
+        }
+        Console.WriteLine($"MIXED complete spelling {full}/{total}, exact base {baseOk}/{total}, correct pair {selected}/{total}");
+        if(full==0||baseOk==0||selected==0)throw new Exception("mixed OCR");
+    }
     public static void Run(Catalog cat,string[] args){
         var sw=Stopwatch.StartNew();
-        using var ocr=new LocalOcr("models");ocr.Prepare(false);ocr.Prepare(true);
+        using var ocr=new LocalOcr("models");ocr.Prepare(false);
         Console.WriteLine("OCR ready "+sw.ElapsedMilliseconds);
         void Read(SKBitmap img,string title,bool guide,bool en,float x,float y, bool details){
             sw.Restart();
@@ -21,6 +43,7 @@ static class OcrTests {
                 var diag=Diagnostics.Run(cat,ocr,en);Console.WriteLine("SELF "+en+" "+diag.Report);
                 if(!diag.Passed)throw new Exception(diag.Report);
             }
+            Mixed(ocr,cat);
             foreach(int size in new[]{23,17}) {
                 Read(Diagnostics.Sample(true,false,"발굴터","몬스터 레벨 56",size,"두건 쓴 자와 대화"),"발굴터",true,false,0,0,false);
                 Read(Diagnostics.Sample(true,true,"The Excavation","Monster Level 56",size,"Witness the Hooded One"),"The Excavation",true,true,0,0,false);

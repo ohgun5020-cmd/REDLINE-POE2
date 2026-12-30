@@ -13,6 +13,8 @@ internal sealed partial class MainWindow {
     async void StartEngine(){
         if(closed||loading)return;
         if(engine!=null){PrepareLanguage();return;}
+        var unavailable=StartupCheck.Ocr(English);
+        if(unavailable!=null){engineLabel.Text=unavailable;engineLabel.ForeColor=cream;return;}
         loading=true;
         engineLabel.Text="한글·영문 인식 준비 중   /   직접 검색은 바로 사용할 수 있어요.";
         bool en=English;
@@ -42,6 +44,8 @@ internal sealed partial class MainWindow {
     async void PrepareLanguage(){
         if(closed||engine==null)return;
         var e=engine;bool en=English;
+        var unavailable=StartupCheck.Ocr(en);
+        if(unavailable!=null){engineLabel.Text=unavailable;engineLabel.ForeColor=cream;return;}
         try{
             await Task.Run(()=>e.Prepare(en));
             if(!closed&&en==English){engineLabel.Text=(en?"영문":"한글")+" 인식 준비 완료     /     Ctrl + C 후 Ctrl + Shift + D로도 조회할 수 있어요.";engineLabel.ForeColor=mint;}
@@ -57,6 +61,8 @@ internal sealed partial class MainWindow {
     void Tick(object? sender,EventArgs e) {
         if(closed)return;
         var h=shortcutsOn.Checked?Desktop.ActiveGame():0;
+        int interval=h!=0?15:shortcutsOn.Checked?160:400;
+        if(timer.Interval!=interval)timer.Interval=interval;
         if(h!=active){
             active=h;shortcut.Leave();StopHud();
         }
@@ -119,7 +125,9 @@ internal sealed partial class MainWindow {
         if(!isGuide&&!view.Bounds.Contains(view.Cursor)){
             SetHit(new([],new(),false,"","게임 안의 아이템에 마우스를 올려 주세요"),false,true);return;
         }
-        var e=engine;bool en=English;long id=revision;
+        var e=engine;bool en=English;
+        var unavailable=StartupCheck.Ocr(en);
+        if(unavailable!=null){engineLabel.Text=unavailable;engineLabel.ForeColor=cream;return;}long id=revision;
         var job=reading=new CancellationTokenSource();var token=job.Token;
         bool Current()=>!closed&&!token.IsCancellationRequested&&revision==id&&Desktop.GetForegroundWindow()==view.Window;
         try{

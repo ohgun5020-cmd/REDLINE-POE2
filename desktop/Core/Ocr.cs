@@ -8,7 +8,8 @@ namespace Redline;
 
 public sealed class LocalOcr:IDisposable {
     readonly InferenceSession detector;
-    readonly Dictionary<string,(InferenceSession Session,string[] Chars)> readers=new();
+    (InferenceSession Session,string[] Chars)? activeReader;
+    string? activeLanguage;
     readonly string directory;
     readonly object sync=new();
     bool closed;
@@ -30,9 +31,15 @@ public sealed class LocalOcr:IDisposable {
     }
     (InferenceSession Session,string[] Chars) Reader(bool english) {
         string lang=english?"en":"ko";
-        if(readers.TryGetValue(lang,out var pair))return pair;
+        if(activeLanguage==lang && activeReader is { } pair)return pair;
         var chars=JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(directory,lang+".json")))!;
-        return readers[lang]=(Open(lang),["",..chars," "]);
+        if(chars is not { Length: > 0 })throw new InvalidDataException("인식 문자 사전이 비어 있습니다.");
+        // The detector is shared. Only the selected recognizer stays resident.
+        (InferenceSession Session,string[] Chars) next=(Open(lang),["",..chars," "]);
+        activeReader?.Session.Dispose();
+        activeLanguage=lang;
+        activeReader=next;
+        return next;
     }
     public void Prepare(bool english){lock(sync){ObjectDisposedException.ThrowIf(closed,this);Reader(english);}}
     public static SKBitmap Surface(int w,int h)=>new(new SKImageInfo(w,h,SKColorType.Bgra8888,SKAlphaType.Premul));
@@ -139,6 +146,17 @@ public sealed class LocalOcr:IDisposable {
         }
         return(sb.ToString().Normalize(NormalizationForm.FormKC).Trim(),letters==0?0:sum/letters);
     }
+    public static int Padding(int lineHeight)=>Math.Clamp((int)Math.Round(lineHeight*.17),2,9);
+    static SKRectI Expand(SKRectI a,SKImage image,List<SKRectI> others){
+        int extra=Padding(a.Height),above=extra,below=extra;
+        foreach(var b in others){
+            if(b.Right<=a.Left||b.Left>=a.Right)continue;
+            if(b.Bottom<=a.Top)above=Math.Min(above,(a.Top-b.Bottom)/2);
+            if(b.Top>=a.Bottom)below=Math.Min(below,(b.Top-a.Bottom)/2);
+        }
+        return new(Math.Max(a.Left-extra,0),Math.Max(a.Top-above,0),
+            Math.Min(a.Right+extra,image.Width),Math.Min(a.Bottom+below,image.Height));
+    }
     public ReadLine[] Read(SKBitmap screen,bool guide,bool english,float cx,float cy,CancellationToken cancel=default) {
         lock(sync) {
             ObjectDisposedException.ThrowIf(closed,this);
@@ -160,13 +178,25 @@ public sealed class LocalOcr:IDisposable {
                    .OrderByDescending(a=>a.Height).ThenBy(a=>a.Top);
                 boxes=boxes.Concat(headers).Distinct().Take(28);
             }
+            int retries=guide?1:4;
             foreach(var a in boxes){
                 cancel.ThrowIfCancellationRequested();
                 int rw=Math.Clamp((int)Math.Ceiling(48.0*a.Width/a.Height),24,1056);
                 using var line=Resize(image,a,rw,48);
                 int width=Math.Max(64,((rw+15)/16)*16);
                 var best=Decode(rec,dict,line,width,false);
+                bool mixed=best.text.Any(char.IsAsciiLetter)&&best.text.Any(c=>c is >= '가' and <= '힣');
+                if(retries>0 && a.Width>a.Height*1.5 && (mixed || best.score<.875f)){
+                    cancel.ThrowIfCancellationRequested();
+                    retries--;
+                    var box=Expand(a,image,rects);
+                    int wider=Math.Clamp((int)Math.Ceiling(48.0*box.Width/box.Height),24,1056);
+                    using var padded=Resize(image,box,wider,48);
+                    var alt=Decode(rec,dict,padded,Math.Max(64,((wider+15)/16)*16),false);
+                    if(alt.text.Length>=Math.Max(1,best.text.Length*3/4)&&alt.score>best.score)best=alt;
+                }
                 if(best.score<.81f&&a.Width>a.Height*1.5) {
+                    cancel.ThrowIfCancellationRequested();
                     var high=Decode(rec,dict,line,width,true);
                     if(high.score>best.score)best=high;
                 }
@@ -176,6 +206,6 @@ public sealed class LocalOcr:IDisposable {
         }
     }
     public void Dispose() {
-        lock(sync){if(closed)return;closed=true;detector.Dispose();foreach(var r in readers.Values)r.Session.Dispose();readers.Clear();}
+        lock(sync){if(closed)return;closed=true;detector.Dispose();activeReader?.Session.Dispose();activeReader=null;activeLanguage=null;}
     }
 }

@@ -29,6 +29,12 @@ internal static class SearchTests {
         Verify(book.Parse("Warmonger Bow 3 sockets 품질 +20%").Info.Quality==20,"quality");
         Verify(book.DetectItem([new("Slivertonge",.94f,0,0,210,32,"unique"),new("Zealot Bow",.92f,0,37,180,32,"unique")],100,23).Chosen==null,"OCR omission");
         Verify(book.DetectItem([new("Exalted Orb",.63f,0,0,110,30)],52,11).Chosen==null,"weak OCR");
+        foreach(string name in new[]{"Slivertongue","Slivertonge"}){
+            var mixed=book.DetectItem([new(name+" / 동일 고유·베이스",.96f,0,0,298,25),new("룬벼림 맹신자 활",.94f,55,40,184,24)],150,220);
+            Verify(name=="Slivertongue"?mixed.Chosen?.Base=="Runeforged Zealot Bow":
+                mixed.Chosen==null&&mixed.Rows.Any(x=>x.Base=="Runeforged Zealot Bow"),"mixed name "+name);
+        }
+        Verify(book.DetectItem([new("Slivertongue",.99f,0,0,210,32),new("Zealot Bow",.65f,0,37,180,32)],100,23).Chosen==null,"weak base");
         var first=book.SelectPage(book.Pages[0]);Verify(first.Current!=null,"first page");
         foreach(var g in book.Pages){
             var page=book.SelectPage(g);

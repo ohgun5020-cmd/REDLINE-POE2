@@ -14,6 +14,8 @@ internal sealed class QuoteFixture:HttpMessageHandler {
         if(request.Headers.Authorization!=null||request.Headers.Contains("Cookie"))throw new Exception("Unexpected authentication");
         if(request.RequestUri?.Host!="www.pathofexile.com")throw new Exception("Unexpected host");
         Reads.Add((request.RequestUri.AbsolutePath,request.Content==null?"":await request.Content.ReadAsStringAsync(token)));
+        if(Status==-1)throw new HttpRequestException("offline");
+        if(Status==-2)throw new TaskCanceledException("test timeout");
         if(Delay>0)await Task.Delay(Delay,token);
         var response=new HttpResponseMessage((HttpStatusCode)Status){Content=new StringContent(request.Method==HttpMethod.Get?Fetch:Search,Encoding.UTF8,"application/json")};
         if(Cooldown>0)response.Headers.Add("Retry-After",Cooldown.ToString());
@@ -91,6 +93,15 @@ internal static class TradeTests {
         using var denied=new TradeClient(deny,()=>when);
         for(int i=0;i<2;i++){try{await denied.Find(test);}catch(TradeProblem ex){Check(ex.RetryIn>=300,"deny");}}
         Check(deny.Reads.Count==1,"no login retry");
+        foreach(var (code,expected) in new[]{(-1,"연결"),(-2,"지연"),(400,"조건"),(422,"조건"),(500,"서버 오류"),(503,"서버 오류"),(504,"서버 오류")}){
+            var fault=new QuoteFixture{Status=code};
+            using var broken=new TradeClient(fault,()=>when);
+            for(int req=0;req<2;req++){
+                try{await broken.Find(test);Check(false,"fault accepted "+code);}
+                catch(TradeProblem ex){Check(ex.Message.Contains(expected)&&ex.RetryIn>0,"fault "+code);}
+            }
+            Check(fault.Reads.Count==1,"no retry storm "+code);
+        }
         var noResults=new QuoteFixture{Search="""{"id":"empty1","total":0,"result":[]}"""};
         using var empty=new TradeClient(noResults,()=>when);
         var none=await empty.Find(test);Check(none.Total==0&&none.Matched.Length==0&&noResults.Reads.Count==1,"empty");

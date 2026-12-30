@@ -130,6 +130,7 @@ internal sealed partial class MainWindow:Form {
             RefreshZones();item.Focus();
         };
         FormClosing+=(_,_)=>Shutdown();
+        Disposed+=(_,_)=>{foreach(var font in typefaces.Values)font.Dispose();typefaces.Clear();};
     }
     void BuildSearch() {
         var p=panels[0];
