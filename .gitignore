@@ -35,3 +35,6 @@ test-results/
 __pycache__/
 *.pyc
 *.userprefs
+
+macos/guide/preview-*.png
+macos/price/preview-*.png
